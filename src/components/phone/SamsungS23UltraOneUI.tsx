@@ -99,7 +99,12 @@ export const SmartPhoneView: React.FC<SmartPhoneViewProps> = ({
   // Hardware transformation controls (Galaxy Z Fold 6 Mechanical Kinematics)
   const [isLandscape, setIsLandscape] = useState(false);
   const [isFoldingTransition, setIsFoldingTransition] = useState(false);
-  const [scaleFactor, setScaleFactor] = useState(0.85);
+  const [scaleFactor, setScaleFactor] = useState(() => {
+    if (typeof window !== 'undefined' && window.innerWidth < 400) {
+      return Number(Math.min(0.85, Math.max(0.72, (window.innerWidth - 36) / 350)).toFixed(2));
+    }
+    return 0.85;
+  });
   const isAutoFoldingOnScroll = useRef(false);
   const phoneChassisRef = useRef<HTMLDivElement>(null);
   const [scrollPrompt, setScrollPrompt] = useState<string | null>(null);
@@ -482,8 +487,8 @@ export const SmartPhoneView: React.FC<SmartPhoneViewProps> = ({
           : 'relative p-1 sm:p-2'
       }`}
     >
-      {/* FLOATING ACCESSIBLE HUD TOGGLE: FOLD / UNFOLD DEVICE (Galaxy Z Fold 6 Kinematics) */}
-      <div className="z-50 mb-2 sm:mb-3 flex items-center justify-center animate-fluid-scale shrink-0">
+      {/* FLOATING ACCESSIBLE HUD TOGGLE: FOLD / UNFOLD DEVICE (Hidden on very small phones < 640px) */}
+      <div className="hidden sm:flex z-50 mb-2 sm:mb-3 items-center justify-center animate-fluid-scale shrink-0">
         <button
           onClick={toggleFold}
           className="group relative flex items-center gap-3 px-4 sm:px-5 py-2 sm:py-2.5 rounded-2xl glass-panel border border-[#00F5FF]/50 bg-[#060a14]/90 hover:bg-[#00F5FF]/20 hover:border-[#00F5FF] shadow-[0_0_25px_rgba(0,245,255,0.25)] hover:shadow-[0_0_35px_rgba(0,245,255,0.45)] transition-all duration-300 active:scale-95 cursor-pointer font-mono"
@@ -519,11 +524,11 @@ export const SmartPhoneView: React.FC<SmartPhoneViewProps> = ({
         </button>
       </div>
 
-      {/* DEVICE WORKSPACE CONTAINER: Phone with Right-Side Tools, or Wide Tablet */}
+      {/* DEVICE WORKSPACE CONTAINER: Phone + Right-Side Tools on Tablet/Desktop, Stacked Below on Mobile */}
       <div
         className={
           !isLandscape
-            ? 'relative flex flex-col sm:flex-row items-center sm:items-start justify-center gap-4 lg:gap-6 transition-all duration-[2000ms] ease-[cubic-bezier(0.32,0.72,0,1)]'
+            ? 'relative flex flex-col md:flex-row items-center md:items-start justify-center gap-4 lg:gap-6 w-full transition-all duration-[2000ms] ease-[cubic-bezier(0.32,0.72,0,1)]'
             : 'relative flex flex-col xl:flex-row items-center xl:items-start justify-center gap-4 lg:gap-6 w-full max-w-[1260px] transition-all duration-[2000ms] ease-[cubic-bezier(0.32,0.72,0,1)]'
         }
       >
@@ -1490,10 +1495,10 @@ export const SmartPhoneView: React.FC<SmartPhoneViewProps> = ({
       </div>
     </div>
 
-      {/* Dedicated Right-Side Tools Dock for Smart Phone */}
+      {/* Dedicated Tools Dock for Smart Phone: Stacked 2-Column Grid Below on Mobile, Right Dock on Tablet/Desktop */}
       {!isLandscape && (
-        <div className="flex flex-col gap-2.5 z-30 font-mono text-xs w-[180px] sm:w-[190px] shrink-0 sm:pt-6 transition-all duration-[2000ms] ease-[cubic-bezier(0.25,1,0.35,1)] animate-fluid-scale">
-          <div className="text-[10px] font-mono font-bold text-slate-400 uppercase tracking-widest px-1 flex items-center gap-1.5">
+        <div className="grid grid-cols-2 md:flex md:flex-col gap-2.5 z-30 font-mono text-xs w-full max-w-[350px] md:w-[190px] shrink-0 md:pt-6 transition-all duration-[2000ms] ease-[cubic-bezier(0.25,1,0.35,1)] animate-fluid-scale">
+          <div className="col-span-2 text-[10px] font-mono font-bold text-slate-400 uppercase tracking-widest px-1 flex items-center gap-1.5">
             <Sliders className="w-3 h-3 text-[#00F5FF]" />
             <span>STUDIO TOOLS</span>
           </div>
@@ -1509,15 +1514,15 @@ export const SmartPhoneView: React.FC<SmartPhoneViewProps> = ({
                 onSwitchTo3D();
               }}
               onMouseEnter={() => sound.playHover()}
-              className="glass-panel px-3.5 py-2.5 rounded-2xl text-xs font-mono font-bold tracking-wider text-[#00F5FF] bg-[#050811]/90 border border-[#00F5FF]/50 hover:bg-[#00F5FF]/20 hover:border-[#00F5FF] hover:shadow-[0_0_20px_rgba(0,245,255,0.4)] transition-all flex items-center gap-2 shadow-md backdrop-blur-xl w-full cursor-pointer"
+              className="glass-panel min-h-[42px] px-3 py-2.5 rounded-2xl text-xs font-mono font-bold tracking-wider text-[#00F5FF] bg-[#050811]/90 border border-[#00F5FF]/50 hover:bg-[#00F5FF]/20 hover:border-[#00F5FF] hover:shadow-[0_0_20px_rgba(0,245,255,0.4)] transition-all flex items-center justify-center md:justify-start gap-2 shadow-md backdrop-blur-xl w-full cursor-pointer"
               title="Return to 3D Orbit Monolith"
             >
-              <RotateCw className="w-3.5 h-3.5 text-[#00F5FF]" />
+              <RotateCw className="w-3.5 h-3.5 text-[#00F5FF] shrink-0" />
               <span className="whitespace-nowrap">SWITCH TO 3D</span>
             </button>
           )}
 
-          {/* Tablet Mode */}
+          {/* Tablet Mode (Hidden on very small screens < 640px) */}
           <button
             type="button"
             onClick={(e) => {
@@ -1526,10 +1531,10 @@ export const SmartPhoneView: React.FC<SmartPhoneViewProps> = ({
               toggleFold();
             }}
             onMouseEnter={() => sound.playHover()}
-            className="glass-panel px-3.5 py-2.5 rounded-2xl border border-white/10 hover:border-[#00F5FF]/50 hover:bg-[#00F5FF]/10 text-slate-300 hover:text-white transition-all flex items-center gap-2 shadow-md backdrop-blur-md w-full text-xs cursor-pointer"
+            className="hidden sm:flex glass-panel min-h-[42px] px-3 py-2.5 rounded-2xl border border-white/10 hover:border-[#00F5FF]/50 hover:bg-[#00F5FF]/10 text-slate-300 hover:text-white transition-all items-center justify-center md:justify-start gap-2 shadow-md backdrop-blur-md w-full text-xs cursor-pointer"
             title="Unfold to Tablet View"
           >
-            <Tablet className="w-3.5 h-3.5 text-[#00F5FF]" />
+            <Tablet className="w-3.5 h-3.5 text-[#00F5FF] shrink-0" />
             <span className="whitespace-nowrap">Tablet Mode</span>
           </button>
 
@@ -1542,19 +1547,19 @@ export const SmartPhoneView: React.FC<SmartPhoneViewProps> = ({
               toggleSPen();
             }}
             onMouseEnter={() => sound.playHover()}
-            className={`glass-panel px-3.5 py-2.5 rounded-2xl border transition-all flex items-center gap-2 shadow-md backdrop-blur-md w-full text-xs cursor-pointer ${
+            className={`glass-panel min-h-[42px] px-3 py-2.5 rounded-2xl border transition-all flex items-center justify-center md:justify-start gap-2 shadow-md backdrop-blur-md w-full text-xs cursor-pointer ${
               isSPenEjected
                 ? 'border-amber-400 bg-amber-500/20 text-amber-300 shadow-[0_0_15px_rgba(245,158,11,0.4)]'
                 : 'border-white/10 hover:border-amber-400/50 hover:bg-amber-400/10 text-slate-300 hover:text-white'
             }`}
             title="Eject / Insert Virtual S-Pen Stylus"
           >
-            <PenTool className="w-3.5 h-3.5 text-amber-400" />
+            <PenTool className="w-3.5 h-3.5 text-amber-400 shrink-0" />
             <span className="whitespace-nowrap">{isSPenEjected ? 'Insert S-Pen' : 'Eject S-Pen'}</span>
           </button>
 
           {/* Display Size Scale Controller */}
-          <div className="glass-panel p-2.5 rounded-2xl border border-white/10 backdrop-blur-md flex flex-col gap-1.5 w-full">
+          <div className="col-span-2 glass-panel p-2.5 rounded-2xl border border-white/10 backdrop-blur-md flex flex-col gap-1.5 w-full">
             <span className="text-[10px] font-mono text-slate-400 px-1">Display Size</span>
             <div className="flex items-center justify-between gap-1 bg-black/40 p-1 rounded-xl border border-white/5">
               {[0.75, 0.85, 1, 1.1].map((s) => (

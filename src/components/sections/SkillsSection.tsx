@@ -247,7 +247,7 @@ export const SkillsSection: React.FC = () => {
           <>
             {/* Filter Bar */}
             <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 mb-10">
-              <div className="flex items-center gap-2 overflow-x-auto pb-2 md:pb-0">
+              <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2 md:pb-0 flex-nowrap">
                 <button
                   onClick={() => {
                     sound.playClick();
@@ -282,7 +282,7 @@ export const SkillsSection: React.FC = () => {
               </div>
 
               {/* Search input */}
-              <div className="relative min-w-[260px]">
+              <div className="relative w-full md:w-auto md:min-w-[260px]">
                 <Search className="w-4 h-4 text-slate-300 absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
@@ -325,8 +325,8 @@ export const SkillsSection: React.FC = () => {
                     <div
                       className={`grid gap-5 items-stretch ${
                         cat.skills.length === 4
-                          ? 'grid-cols-1 md:grid-cols-2'
-                          : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3'
+                          ? 'grid-cols-1 sm:grid-cols-2'
+                          : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
                       }`}
                     >
                       {cat.skills.map((skill) => (

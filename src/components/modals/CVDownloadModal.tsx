@@ -120,7 +120,7 @@ export const CVDownloadModal: React.FC<CVDownloadModalProps> = ({ isOpen, onClos
     >
       <div
         data-lenis-prevent
-        className="relative w-full max-w-4xl glass-panel rounded-3xl border border-white/20 p-4 sm:p-7 shadow-[0_25px_70px_rgba(0,0,0,0.9)] my-4 max-h-[92vh] flex flex-col"
+        className="relative w-[94vw] sm:w-full max-w-4xl glass-panel rounded-3xl border border-white/20 p-5 sm:p-7 shadow-[0_25px_70px_rgba(0,0,0,0.9)] my-4 max-h-[88vh] flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Glow Top Accent */}

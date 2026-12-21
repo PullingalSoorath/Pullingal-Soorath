@@ -141,7 +141,7 @@ export const TimelineSection: React.FC = () => {
                     onMouseEnter={() => sound.playHover()}
                     className={`flex items-start gap-4 p-4 rounded-2xl cursor-pointer transition-all ${
                       isSelected
-                        ? 'glass-panel border border-[#00F5FF]/50 bg-[#00F5FF]/5 shadow-[0_0_20px_rgba(0,245,255,0.15)] translate-x-2'
+                        ? 'glass-panel border border-[#00F5FF]/50 bg-[#00F5FF]/5 shadow-[0_0_20px_rgba(0,245,255,0.15)] lg:translate-x-2'
                         : 'hover:bg-white/5 border border-transparent'
                     }`}
                   >

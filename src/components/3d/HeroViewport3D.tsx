@@ -466,8 +466,8 @@ export const HeroViewport3D: React.FC<HeroViewport3DProps> = ({ onOpenCVModal })
     <div
       className={`relative w-full ${
         interactivePhoneMode
-          ? 'min-h-[640px] sm:min-h-[670px] py-1'
-          : 'h-[620px] lg:h-[700px]'
+          ? 'min-h-[560px] sm:min-h-[670px] py-1'
+          : 'h-[460px] sm:h-[620px] lg:h-[700px]'
       } flex items-center justify-center select-none group transition-all duration-300`}
     >
       {/* MODE 1: Interactive 3D WebGL Canvas Viewport */}

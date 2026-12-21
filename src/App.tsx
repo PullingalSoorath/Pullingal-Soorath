@@ -299,11 +299,11 @@ export function App() {
 
       {/* Floating "Click here to know more about Me" Button when Hero frames complete */}
       {heroPromptState.visible && (
-        <div className="fixed bottom-16 left-1/2 -translate-x-1/2 z-50 pointer-events-auto animate-cyber-dialog-in">
+        <div className="fixed bottom-14 sm:bottom-16 left-1/2 -translate-x-1/2 z-50 w-[92vw] sm:w-auto flex justify-center pointer-events-auto animate-cyber-dialog-in">
           <button
             type="button"
             onClick={handleProceedFromHero}
-            className={`group flex items-center gap-3 px-6 py-3.5 rounded-full backdrop-blur-2xl border transition-all duration-300 hover:scale-105 active:scale-95 cursor-pointer ${
+            className={`group max-w-full flex items-center justify-center gap-2 sm:gap-3 px-4 sm:px-6 py-3 sm:py-3.5 rounded-full backdrop-blur-2xl border transition-all duration-300 hover:scale-105 active:scale-95 cursor-pointer ${
               heroPromptState.scrollStep === 1
                 ? 'bg-gradient-to-r from-[#00F5FF] via-[#3D5AFE] to-[#7C4DFF] text-black border-[#00F5FF] shadow-[0_0_38px_rgba(0,245,255,0.65)]'
                 : 'bg-[#070a12]/90 text-white border-[#00F5FF]/55 hover:border-[#00F5FF] shadow-[0_0_28px_rgba(0,245,255,0.3)]'
@@ -314,11 +314,11 @@ export function App() {
                 heroPromptState.scrollStep === 1 ? 'text-black animate-spin' : 'text-[#00F5FF]'
               }`}
             />
-            <span className="font-orbitron font-bold text-sm tracking-wide whitespace-nowrap">
+            <span className="font-orbitron font-bold text-xs sm:text-sm tracking-wide truncate">
               Click here to know more about Me
             </span>
             <span
-              className={`text-xs font-mono px-2 py-0.5 rounded-full whitespace-nowrap ${
+              className={`hidden sm:inline-block text-xs font-mono px-2 py-0.5 rounded-full whitespace-nowrap shrink-0 ${
                 heroPromptState.scrollStep === 1
                   ? 'bg-black/15 text-black font-bold'
                   : 'bg-[#00F5FF]/15 text-[#00F5FF]'

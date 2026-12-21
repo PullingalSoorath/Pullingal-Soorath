@@ -124,7 +124,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) 
     >
       <div
         data-lenis-prevent
-        className="relative w-full max-w-4xl glass-panel rounded-3xl border border-white/20 p-6 sm:p-10 shadow-[0_25px_80px_rgba(0,0,0,0.95)] my-auto max-h-[90vh] overflow-y-auto overscroll-contain"
+        className="relative w-[94vw] sm:w-full max-w-4xl glass-panel rounded-3xl border border-white/20 p-5 sm:p-8 lg:p-10 shadow-[0_25px_80px_rgba(0,0,0,0.95)] my-auto max-h-[88vh] overflow-y-auto overscroll-contain"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Glow Accent Header */}
@@ -310,7 +310,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) 
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className={`relative w-full max-w-xl rounded-2xl bg-[#070a12]/85 backdrop-blur-2xl border border-cyan-400/35 shadow-[0_0_50px_rgba(0,245,255,0.18)] p-6 sm:p-8 overflow-hidden ${
+            className={`relative w-[94vw] sm:w-full max-w-lg sm:max-w-xl max-h-[88vh] overflow-y-auto rounded-2xl bg-[#070a12]/85 backdrop-blur-2xl border border-cyan-400/35 shadow-[0_0_50px_rgba(0,245,255,0.18)] p-5 sm:p-7 overflow-x-hidden ${
               isClosingAlert ? 'animate-cyber-dialog-out' : 'animate-cyber-dialog-in'
             }`}
           >

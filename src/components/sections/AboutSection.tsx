@@ -112,7 +112,7 @@ export const AboutSection: React.FC = () => {
                     className="flex items-center gap-1.5 text-[#00F5FF] hover:underline"
                     title="Click to copy email"
                   >
-                    <span>pullingalsoorath@gmail.com</span>
+                    <span className="break-all sm:break-normal">pullingalsoorath@gmail.com</span>
                     {copiedField === 'email' ? (
                       <Check className="w-4 h-4 text-emerald-400" />
                     ) : (
@@ -169,7 +169,7 @@ export const AboutSection: React.FC = () => {
         {/* Bottom Section: Professional Experience, Architecture, Journey, Toolset */}
         <div className="w-full flex flex-col gap-4">
           {/* Tab Selectors */}
-          <div className="flex items-center gap-2 p-2 glass-panel rounded-2xl border border-white/10 overflow-x-auto">
+          <div className="flex items-center gap-2 p-2 glass-panel rounded-2xl border border-white/10 overflow-x-auto no-scrollbar flex-nowrap">
             {[
               { id: 'experience', label: 'Professional Experience', icon: Award },
               { id: 'architecture', label: 'Flutter Architecture', icon: Layers },

@@ -460,8 +460,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenCVModal, onNavig
         <div className="absolute inset-0 scanlines opacity-15 pointer-events-none" />
 
         {/* Wide Full-Screen Overlay Container: Left-Center with Safe Navbar & Bottom HUD Clearance */}
-        <div className="relative z-20 h-full w-full px-6 md:px-12 lg:px-16 pt-24 md:pt-28 pb-24 flex flex-col justify-center items-start">
-          <div className="relative w-full max-w-3xl xl:max-w-4xl pr-0 md:pr-24 grid grid-cols-1 items-center">
+        <div className="relative z-20 h-full w-full px-5 sm:px-8 md:px-12 lg:px-16 pt-24 pb-20 md:pt-28 md:pb-24 flex flex-col justify-center items-start">
+          <div className="relative w-full max-w-3xl xl:max-w-4xl pr-0 lg:pr-24 grid grid-cols-1 items-center">
             {CHAPTERS.map((chapter, idx) => {
               const Icon = chapter.icon;
               const isFirst = idx === 0;
@@ -485,16 +485,16 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenCVModal, onNavig
                   }}
                 >
                   {/* Eyebrow Pill */}
-                  <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-slate-950/75 backdrop-blur-md border border-[#00F5FF]/35 mb-5 shadow-[0_0_22px_rgba(0,245,255,0.2)]">
-                    <Icon className="w-3.5 h-3.5 text-[#00F5FF]" />
-                    <span className="text-xs sm:text-sm font-mono font-semibold tracking-[0.2em] text-[#00F5FF] uppercase">
+                  <div className="inline-flex items-center gap-2 px-3 sm:px-4 py-1 sm:py-1.5 rounded-full bg-slate-950/75 backdrop-blur-md border border-[#00F5FF]/35 mb-3.5 sm:mb-5 shadow-[0_0_22px_rgba(0,245,255,0.2)] max-w-full">
+                    <Icon className="w-3.5 h-3.5 text-[#00F5FF] shrink-0" />
+                    <span className="text-[11px] sm:text-sm font-mono font-semibold tracking-[0.14em] sm:tracking-[0.2em] text-[#00F5FF] uppercase truncate">
                       {chapter.eyebrow}
                     </span>
                   </div>
 
-                  {/* Bold Widescreen Typography */}
+                  {/* Bold Widescreen Typography with Mobile-Safe Fluid Clamp */}
                   {isFirst ? (
-                    <h1 className="text-4xl sm:text-6xl lg:text-7xl xl:text-8xl font-extrabold font-orbitron tracking-tight leading-[1.02] mb-5">
+                    <h1 className="text-[clamp(2rem,8.5vw,4.2rem)] lg:text-6xl xl:text-7xl font-extrabold font-orbitron tracking-tight leading-[1.05] mb-3.5 sm:mb-4">
                       <span className="block text-transparent bg-clip-text bg-gradient-to-r from-white via-slate-100 to-slate-300">
                         {chapter.titleLine1}
                       </span>
@@ -506,9 +506,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenCVModal, onNavig
                     <h2
                       className={`${
                         chapter.titleLine2.length > 14
-                          ? 'text-3xl sm:text-4xl lg:text-5xl xl:text-6xl'
-                          : 'text-3xl sm:text-5xl lg:text-6xl xl:text-7xl'
-                      } font-extrabold font-orbitron tracking-tight leading-[1.06] mb-5`}
+                          ? 'text-[clamp(1.75rem,7.5vw,3.2rem)] lg:text-5xl xl:text-6xl'
+                          : 'text-[clamp(1.9rem,8vw,3.6rem)] lg:text-6xl xl:text-7xl'
+                      } font-extrabold font-orbitron tracking-tight leading-[1.05] mb-3.5 sm:mb-4`}
                     >
                       <span className="block text-transparent bg-clip-text bg-gradient-to-r from-white via-slate-100 to-slate-300">
                         {chapter.titleLine1}
@@ -520,16 +520,16 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenCVModal, onNavig
                   )}
 
                   {/* Narrative Subtitle */}
-                  <p className="text-sm sm:text-base lg:text-lg xl:text-xl text-slate-200/95 font-space leading-relaxed max-w-2xl mb-6 drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)]">
+                  <p className="text-sm sm:text-base lg:text-lg xl:text-xl text-slate-200/95 font-space leading-relaxed max-w-2xl mb-4 sm:mb-6 drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)]">
                     {chapter.subtitle}
                   </p>
 
                   {/* Feature Tags */}
-                  <div className="flex flex-wrap items-center gap-2.5 mb-7">
+                  <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 mb-5 sm:mb-7">
                     {chapter.tags.map((tag) => (
                       <span
                         key={tag}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-slate-950/70 backdrop-blur-md border border-white/15 text-xs sm:text-[0.8125rem] font-mono text-slate-200 tracking-wide"
+                        className="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-lg bg-slate-950/70 backdrop-blur-md border border-white/15 text-xs sm:text-[0.8125rem] font-mono text-slate-200 tracking-wide"
                       >
                         <span className="w-1.5 h-1.5 rounded-full bg-[#00F5FF]" />
                         {tag}
@@ -537,19 +537,19 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenCVModal, onNavig
                     ))}
                   </div>
 
-                  {/* Primary Action Buttons on Intro & Final Chapter */}
+                  {/* Primary Action Buttons on Intro & Final Chapter (Thumb-Friendly Stacked on Mobile) */}
                   {chapter.showPrimaryCTAs && (
-                    <div className="flex flex-wrap items-center gap-4">
+                    <div className="flex flex-col sm:flex-row w-full sm:w-auto items-stretch sm:items-center gap-3 sm:gap-4">
                       <button
                         onClick={() => {
                           sound.playClick();
                           onNavigate('projects');
                         }}
                         onMouseEnter={() => sound.playHover()}
-                        className="group relative px-7 py-3.5 rounded-xl font-mono text-xs font-bold tracking-wider text-black overflow-hidden transition-all duration-300 hover:scale-105 active:scale-95 shadow-[0_0_28px_rgba(0,245,255,0.42)] cursor-pointer"
+                        className="group relative w-full sm:w-auto min-h-[46px] px-6 sm:px-7 py-3.5 rounded-xl font-mono text-xs font-bold tracking-wider text-black overflow-hidden transition-all duration-300 hover:scale-105 active:scale-95 shadow-[0_0_28px_rgba(0,245,255,0.42)] cursor-pointer flex items-center justify-center"
                       >
                         <div className="absolute inset-0 bg-gradient-to-r from-[#00F5FF] via-[#3D5AFE] to-[#7C4DFF] group-hover:brightness-110" />
-                        <span className="relative z-10 flex items-center gap-2">
+                        <span className="relative z-10 flex items-center justify-center gap-2">
                           <Cpu className="w-4 h-4 text-black" />
                           <span>EXPLORE FLUTTER APPS</span>
                           <ChevronRight className="w-3.5 h-3.5 text-black transition-transform group-hover:translate-x-0.5" />
@@ -562,7 +562,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenCVModal, onNavig
                           onOpenCVModal();
                         }}
                         onMouseEnter={() => sound.playHover()}
-                        className="px-7 py-3.5 rounded-xl glass-panel font-mono text-xs font-bold tracking-wider text-slate-100 border border-white/25 hover:border-[#00F5FF]/70 hover:text-[#00F5FF] transition-all flex items-center gap-2 group shadow-lg cursor-pointer"
+                        className="w-full sm:w-auto min-h-[46px] px-6 sm:px-7 py-3.5 rounded-xl glass-panel font-mono text-xs font-bold tracking-wider text-slate-100 border border-white/25 hover:border-[#00F5FF]/70 hover:text-[#00F5FF] transition-all flex items-center justify-center gap-2 group shadow-lg cursor-pointer"
                       >
                         <Terminal className="w-4 h-4 text-[#00F5FF] group-hover:animate-pulse" />
                         <span>DOWNLOAD RESUME CV</span>
@@ -575,8 +575,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenCVModal, onNavig
           </div>
         </div>
 
-        {/* Right-Edge Interactive Chapter Navigation Rail */}
-        <div className="hidden md:flex flex-col items-end gap-4 absolute right-6 sm:right-8 lg:right-12 xl:right-14 top-1/2 -translate-y-1/2 z-30">
+        {/* Right-Edge Interactive Chapter Navigation Rail (Desktop Only) */}
+        <div className="hidden lg:flex flex-col items-end gap-4 absolute right-10 xl:right-14 top-1/2 -translate-y-1/2 z-30">
           {CHAPTERS.map((chapter, idx) => {
             const isActive = idx === Math.max(0, activeChapterIndex);
             return (
@@ -609,24 +609,24 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenCVModal, onNavig
         </div>
 
         {/* Wide Edge-to-Edge Bottom HUD Telemetry Strip & Scroll Cue */}
-        <div className="absolute inset-x-0 bottom-0 z-30 px-6 sm:px-10 lg:px-14 xl:px-20 2xl:px-24 pb-6 pt-10 pointer-events-none">
-          <div className="w-full flex flex-wrap items-end justify-between gap-4">
+        <div className="absolute inset-x-0 bottom-0 z-30 px-5 sm:px-8 md:px-12 lg:px-16 pb-4 sm:pb-6 pt-6 sm:pt-10 pointer-events-none">
+          <div className="w-full flex items-end justify-between gap-3 sm:gap-4">
             {/* Left Telemetry */}
-            <div className="flex flex-col gap-1.5 font-mono text-xs text-slate-300/95">
-              <div className="flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-[#00F5FF] animate-pulse" />
-                <span className="text-[#00F5FF] tracking-[0.18em] font-semibold">
+            <div className="flex flex-col gap-1 sm:gap-1.5 font-mono text-[11px] sm:text-xs text-slate-300/95">
+              <div className="flex items-center gap-1.5 sm:gap-2">
+                <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-[#00F5FF] animate-pulse" />
+                <span className="text-[#00F5FF] tracking-[0.14em] sm:tracking-[0.18em] font-semibold">
                   {activeChapter.status}
                 </span>
               </div>
-              <div className="flex items-center gap-3 text-slate-300/80">
-                <span className="hidden sm:inline-flex items-center gap-1">
+              <div className="flex items-center gap-2 sm:gap-3 text-slate-300/80">
+                <span className="hidden md:inline-flex items-center gap-1">
                   <MapPin className="w-3 h-3 text-[#7C4DFF]" />
                   Thirupuram, Trivandrum
                 </span>
-                <span className="hidden sm:inline text-slate-500">|</span>
+                <span className="hidden md:inline text-slate-500">|</span>
                 <span>
-                  FRAME {String(currentFrame).padStart(3, '0')} / {TOTAL_FRAMES}
+                  {String(currentFrame).padStart(3, '0')}/{TOTAL_FRAMES}
                 </span>
                 <span className="text-slate-500">|</span>
                 <span className="text-white">{Math.round(progress * 100)}%</span>
@@ -638,15 +638,18 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenCVModal, onNavig
               onClick={() =>
                 progress < 0.96 ? jumpToProgress(Math.min(1, progress + 0.22)) : onNavigate('smartphone')
               }
-              className="pointer-events-auto flex flex-col items-center gap-1.5 text-slate-200 hover:text-[#00F5FF] transition-colors cursor-pointer group"
+              className="pointer-events-auto flex flex-col items-center gap-1 sm:gap-1.5 text-slate-200 hover:text-[#00F5FF] transition-colors cursor-pointer group shrink-0"
               style={{
                 opacity: 0.95,
               }}
             >
-              <span className="font-mono text-xs tracking-[0.25em] uppercase drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)]">
+              <span className="hidden sm:inline font-mono text-xs tracking-[0.25em] uppercase drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)]">
                 {progress < 0.96 ? 'Scroll to Complete Sequence' : 'Scroll Again to Enter'}
               </span>
-              <div className="w-5 h-8 rounded-full border border-white/35 group-hover:border-[#00F5FF]/75 flex items-start justify-center p-1 bg-slate-950/35 backdrop-blur-sm">
+              <span className="sm:hidden font-mono text-[10px] tracking-[0.18em] uppercase">
+                {progress < 0.96 ? 'Scroll' : 'Enter'}
+              </span>
+              <div className="w-5 h-7 sm:h-8 rounded-full border border-white/35 group-hover:border-[#00F5FF]/75 flex items-start justify-center p-1 bg-slate-950/35 backdrop-blur-sm">
                 <ArrowDown className="w-3 h-3 text-[#00F5FF] animate-bounce" />
               </div>
             </button>

@@ -85,7 +85,7 @@ export const SmartphoneShowcaseSection: React.FC<SmartphoneShowcaseSectionProps>
                 return (
                   <div
                     key={item.title}
-                    className="glass-panel rounded-2xl p-6 border border-white/10 hover:border-[#00F5FF]/35 transition-all group h-full flex flex-col"
+                    className="glass-panel rounded-2xl p-5 sm:p-6 border border-white/10 hover:border-[#00F5FF]/35 transition-all group h-full flex flex-col"
                   >
                     <div
                       className="w-11 h-11 p-2.5 rounded-xl flex items-center justify-center mb-4 border border-white/10 shrink-0"
@@ -105,14 +105,14 @@ export const SmartphoneShowcaseSection: React.FC<SmartphoneShowcaseSectionProps>
             </div>
 
             {/* Action Buttons */}
-            <div className="flex flex-wrap items-center gap-3.5">
+            <div className="flex flex-col sm:flex-row w-full sm:w-auto items-stretch sm:items-center gap-3.5">
               <button
                 onClick={() => {
                   sound.playClick();
                   onOpenCVModal();
                 }}
                 onMouseEnter={() => sound.playHover()}
-                className="px-6 py-3 rounded-xl glass-panel font-mono text-sm font-bold tracking-wider text-slate-100 border border-white/20 hover:border-[#00F5FF]/60 hover:text-[#00F5FF] transition-all flex items-center gap-2 cursor-pointer"
+                className="w-full sm:w-auto min-h-[46px] px-6 py-3 rounded-xl glass-panel font-mono text-sm font-bold tracking-wider text-slate-100 border border-white/20 hover:border-[#00F5FF]/60 hover:text-[#00F5FF] transition-all flex items-center justify-center gap-2 cursor-pointer"
               >
                 <Terminal className="w-4 h-4 text-[#00F5FF]" />
                 <span>DOWNLOAD RESUME CV</span>
@@ -124,7 +124,7 @@ export const SmartphoneShowcaseSection: React.FC<SmartphoneShowcaseSectionProps>
                   onNavigate('about');
                 }}
                 onMouseEnter={() => sound.playHover()}
-                className="px-5 py-3 rounded-xl glass-panel font-mono text-sm font-bold tracking-wider text-slate-200 border border-white/10 hover:border-[#7C4DFF]/50 hover:text-[#7C4DFF] transition-all flex items-center gap-2 cursor-pointer"
+                className="w-full sm:w-auto min-h-[46px] px-5 py-3 rounded-xl glass-panel font-mono text-sm font-bold tracking-wider text-slate-200 border border-white/10 hover:border-[#7C4DFF]/50 hover:text-[#7C4DFF] transition-all flex items-center justify-center gap-2 cursor-pointer"
               >
                 <Sparkles className="w-4 h-4 text-[#7C4DFF]" />
                 <span>ABOUT ME</span>

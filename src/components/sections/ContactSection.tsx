@@ -267,7 +267,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onOpenCVModal })
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Left Column: Interactive Cyber Terminal CLI */}
           <div className="lg:col-span-6 flex flex-col gap-4">
-            <div className="glass-panel rounded-3xl border border-white/10 overflow-hidden flex flex-col h-[540px] shadow-2xl">
+            <div className="glass-panel rounded-3xl border border-white/10 overflow-hidden flex flex-col h-[420px] sm:h-[540px] shadow-2xl">
               {/* Terminal Window Chrome */}
               <div className="bg-[#05060A]/90 px-4 py-3 border-b border-white/10 flex items-center justify-between">
                 <div className="flex items-center gap-2">
@@ -419,7 +419,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onOpenCVModal })
                       value={form.name}
                       onChange={(e) => setForm({ ...form, name: e.target.value })}
                       placeholder="e.g., Sarah Chen or Apex Systems"
-                      className="w-full glass-panel px-4 py-3.5 rounded-xl text-base font-mono text-white placeholder-slate-500 border border-white/10 focus:border-[#00F5FF]/50 focus:outline-none"
+                      className="w-full min-h-[44px] glass-panel px-4 py-3.5 rounded-xl text-base font-mono text-white placeholder-slate-500 border border-white/10 focus:border-[#00F5FF]/50 focus:outline-none"
                     />
                   </div>
 
@@ -433,7 +433,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onOpenCVModal })
                       value={form.email}
                       onChange={(e) => setForm({ ...form, email: e.target.value })}
                       placeholder="name@company.com"
-                      className="w-full glass-panel px-4 py-3.5 rounded-xl text-base font-mono text-white placeholder-slate-500 border border-white/10 focus:border-[#00F5FF]/50 focus:outline-none"
+                      className="w-full min-h-[44px] glass-panel px-4 py-3.5 rounded-xl text-base font-mono text-white placeholder-slate-500 border border-white/10 focus:border-[#00F5FF]/50 focus:outline-none"
                     />
                   </div>
 
@@ -455,7 +455,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onOpenCVModal })
                     type="submit"
                     disabled={isSubmitting}
                     onMouseEnter={() => sound.playHover()}
-                    className="w-full py-3.5 px-6 rounded-xl font-mono text-[0.9375rem] font-semibold text-black bg-gradient-to-r from-[#00F5FF] via-[#3D5AFE] to-[#7C4DFF] hover:brightness-110 active:scale-98 transition-all flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(0,245,255,0.3)] disabled:opacity-50"
+                    className="w-full min-h-[48px] py-3.5 px-6 rounded-xl font-mono text-[0.9375rem] font-semibold text-black bg-gradient-to-r from-[#00F5FF] via-[#3D5AFE] to-[#7C4DFF] hover:brightness-110 active:scale-98 transition-all flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(0,245,255,0.3)] disabled:opacity-50"
                   >
                     {isSubmitting ? (
                       <>

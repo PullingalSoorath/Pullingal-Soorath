@@ -253,7 +253,7 @@ export const ProjectsSection: React.FC = () => {
           </div>
 
           {/* Filter Pills */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-2 md:pb-0">
+          <div className="flex flex-wrap items-center gap-2 pb-1 md:pb-0">
             {[
               { id: 'all', label: 'ALL PROJECTS' },
               { id: 'enterprise', label: 'ENTERPRISE' },
@@ -281,7 +281,7 @@ export const ProjectsSection: React.FC = () => {
         </div>
 
         {/* 3D Tilt Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 items-stretch">
           {filteredProjects.map((project, idx) => (
             <ProjectCard
               key={project.id}
