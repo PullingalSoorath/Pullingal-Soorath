@@ -17,6 +17,8 @@ interface HeroSectionProps {
 }
 
 const TOTAL_FRAMES = 240; // 120 frames from assets/hero + 120 frames sampled from assets/hero2
+const MAX_FPS = 50;
+const FRAME_INTERVAL = 1000 / MAX_FPS; // 20ms per frame (50 FPS cap)
 const SCROLL_HEIGHT_VH = 620; // Generous vertical scroll runway for smooth 240-frame playback
 
 const getFrameSrc = (index: number): string => {
@@ -163,6 +165,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenCVModal, onNavig
   const framesRef = useRef<(HTMLImageElement | null)[]>(new Array(TOTAL_FRAMES).fill(null));
   const loadedFlagsRef = useRef<boolean[]>(new Array(TOTAL_FRAMES).fill(false));
   const lastDrawnIndexRef = useRef<number>(-1);
+  const currentFrameRef = useRef<number>(0);
   const targetProgressRef = useRef<number>(0);
   const smoothProgressRef = useRef<number>(0);
   const rafRef = useRef<number | null>(null);
@@ -325,36 +328,93 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenCVModal, onNavig
       targetProgressRef.current = Math.max(0, Math.min(1, raw));
     };
 
-    const onResize = () => {
-      updateTargetFromScroll();
-      const idx = Math.min(
-        TOTAL_FRAMES - 1,
-        Math.max(0, Math.round(smoothProgressRef.current * (TOTAL_FRAMES - 1)))
-      );
-      drawFrame(idx);
+    const onSyncTarget = (e: Event) => {
+      const detail = (e as CustomEvent<number>).detail;
+      if (typeof detail === 'number' && Number.isFinite(detail)) {
+        targetProgressRef.current = Math.max(0, Math.min(1, detail));
+      }
     };
 
-    let lastReportedProgress = -1;
+    const onResize = () => {
+      updateTargetFromScroll();
+      drawFrame(currentFrameRef.current);
+    };
 
-    const tick = () => {
-      const target = targetProgressRef.current;
-      const current = smoothProgressRef.current;
-      const lerpFactor = prefersReducedMotion ? 1 : 0.1;
-      const next = current + (target - current) * lerpFactor;
-      smoothProgressRef.current = Math.abs(target - next) < 0.0004 ? target : next;
+    let lastReportedFrame = -1;
+    let lastFrameTime = 0;
+    let lastDirection: -1 | 0 | 1 = 0;
 
-      const frameIdx = Math.min(
+    if (sectionRef.current) {
+      sectionRef.current.dataset.displayedFrame = String(currentFrameRef.current);
+    }
+
+    const tick = (timestamp: number) => {
+      const targetFrame = Math.min(
         TOTAL_FRAMES - 1,
-        Math.max(0, Math.round(smoothProgressRef.current * (TOTAL_FRAMES - 1)))
+        Math.max(0, Math.round(targetProgressRef.current * (TOTAL_FRAMES - 1)))
       );
+      let frameIdx = currentFrameRef.current;
 
-      if (frameIdx !== lastDrawnIndexRef.current) {
-        drawFrame(frameIdx);
-      }
+      if (prefersReducedMotion) {
+        if (frameIdx !== targetFrame) {
+          frameIdx = targetFrame;
+          currentFrameRef.current = frameIdx;
+          if (sectionRef.current) {
+            sectionRef.current.dataset.displayedFrame = String(frameIdx);
+          }
+          if (frameIdx !== lastDrawnIndexRef.current) {
+            drawFrame(frameIdx);
+          }
+          const nextProgress = frameIdx / (TOTAL_FRAMES - 1);
+          smoothProgressRef.current = nextProgress;
+          if (frameIdx !== lastReportedFrame) {
+            lastReportedFrame = frameIdx;
+            setProgress(nextProgress);
+            window.dispatchEvent(
+              new CustomEvent('hero:frame-progress', {
+                detail: Math.round(nextProgress * 100),
+              })
+            );
+          }
+        }
+      } else if (frameIdx === targetFrame) {
+        lastFrameTime = 0;
+        lastDirection = 0;
+      } else {
+        const nextDirection: -1 | 1 = frameIdx < targetFrame ? 1 : -1;
+        // Reset frame cooldown immediately on direction reversal for instant backward/forward response
+        if (nextDirection !== lastDirection) {
+          lastFrameTime = 0;
+          lastDirection = nextDirection;
+        }
 
-      if (Math.abs(smoothProgressRef.current - lastReportedProgress) > 0.0018) {
-        lastReportedProgress = smoothProgressRef.current;
-        setProgress(smoothProgressRef.current);
+        if (lastFrameTime === 0 || timestamp - lastFrameTime >= FRAME_INTERVAL) {
+          frameIdx += nextDirection;
+          currentFrameRef.current = frameIdx;
+          if (sectionRef.current) {
+            sectionRef.current.dataset.displayedFrame = String(frameIdx);
+          }
+          lastFrameTime =
+            lastFrameTime === 0
+              ? timestamp
+              : timestamp - Math.min(FRAME_INTERVAL * 0.99, (timestamp - lastFrameTime) % FRAME_INTERVAL);
+
+          if (frameIdx !== lastDrawnIndexRef.current) {
+            drawFrame(frameIdx);
+          }
+
+          const nextProgress = frameIdx / (TOTAL_FRAMES - 1);
+          smoothProgressRef.current = nextProgress;
+          if (frameIdx !== lastReportedFrame) {
+            lastReportedFrame = frameIdx;
+            setProgress(nextProgress);
+            window.dispatchEvent(
+              new CustomEvent('hero:frame-progress', {
+                detail: Math.round(nextProgress * 100),
+              })
+            );
+          }
+        }
       }
 
       rafRef.current = window.requestAnimationFrame(tick);
@@ -363,11 +423,13 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenCVModal, onNavig
     updateTargetFromScroll();
     window.addEventListener('scroll', updateTargetFromScroll, { passive: true });
     window.addEventListener('resize', onResize, { passive: true });
+    window.addEventListener('hero:sync-target', onSyncTarget);
     rafRef.current = window.requestAnimationFrame(tick);
 
     return () => {
       window.removeEventListener('scroll', updateTargetFromScroll);
       window.removeEventListener('resize', onResize);
+      window.removeEventListener('hero:sync-target', onSyncTarget);
       if (rafRef.current !== null) window.cancelAnimationFrame(rafRef.current);
     };
   }, [drawFrame]);

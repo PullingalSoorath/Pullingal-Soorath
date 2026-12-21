@@ -81,20 +81,25 @@ export function App() {
     return () => window.removeEventListener('portfolio:navigate', onCustomNav);
   }, [handleNavigate]);
 
-  // Single weighted Lenis smooth scroll across the entire site + Hero mandatory click-exit
+  // Single weighted Lenis smooth scroll on desktop/tablet + unlocked native scroll on smartphone (< 768px)
   useEffect(() => {
     if ('scrollRestoration' in history) {
       history.scrollRestoration = 'manual';
     }
     window.scrollTo(0, 0);
 
-    const lenis = new Lenis({
-      lerp: 0.055,
-      wheelMultiplier: 0.65,
-      touchMultiplier: 1.0,
-      smoothWheel: true,
-      syncTouch: false,
-    });
+    const isSmartphone = () => window.innerWidth < 768;
+    const isMobileAtMount = isSmartphone();
+
+    const lenis = isMobileAtMount
+      ? null
+      : new Lenis({
+          lerp: 0.055,
+          wheelMultiplier: 0.65,
+          touchMultiplier: 1.0,
+          smoothWheel: true,
+          syncTouch: false,
+        });
     lenisRef.current = lenis;
 
     const heroEl = document.getElementById('hero');
@@ -103,38 +108,186 @@ export function App() {
       return heroEl.offsetTop + Math.max(0, heroEl.offsetHeight - window.innerHeight);
     };
 
+    let heroFramePercent = 0;
     const setPromptIfChanged = (visible: boolean, scrollStep: 0 | 1) => {
+      const nextVisible = visible && heroFramePercent >= 95;
+      const nextStep: 0 | 1 = nextVisible ? scrollStep : 0;
       setHeroPromptState((prev) =>
-        prev.visible === visible && prev.scrollStep === scrollStep
+        prev.visible === nextVisible && prev.scrollStep === nextStep
           ? prev
-          : { visible, scrollStep }
+          : { visible: nextVisible, scrollStep: nextStep }
       );
     };
 
+    const updateMobilePrompt = (scrollPos: number) => {
+      const heroEnd = getHeroEnd();
+      const hs = heroStateRef.current;
+
+      if (scrollPos < heroEnd - 80) {
+        hs.unlocked = false;
+      }
+
+      if (heroEnd <= 0 || heroFramePercent < 95 || hs.unlocked || scrollPos > heroEnd + 160) {
+        if (heroFramePercent < 95) hs.settledAt = null;
+        setPromptIfChanged(false, 0);
+        return;
+      }
+
+      if (hs.settledAt === null) {
+        hs.settledAt = performance.now();
+      }
+      setPromptIfChanged(true, 0);
+    };
+
+    const handleHeroFrameProgress = (e: Event) => {
+      const pct = (e as CustomEvent<number>).detail;
+      if (typeof pct !== 'number' || !Number.isFinite(pct)) return;
+      heroFramePercent = pct;
+
+      const hs = heroStateRef.current;
+      const heroEnd = getHeroEnd();
+      const currentY = Math.max(window.scrollY, lenis?.scroll ?? 0);
+
+      if (pct < 95) {
+        setPromptIfChanged(false, 0);
+        return;
+      }
+
+      if (!hs.unlocked && currentY <= heroEnd + 160) {
+        setPromptIfChanged(true, 0);
+      }
+    };
+
+    // Snap stale scroll offset back to the visually displayed Hero frame when reversing direction mid-playback
+    const syncScrollOnReverse = (direction: -1 | 1): boolean => {
+      if (!heroEl) return false;
+      const heroEnd = getHeroEnd();
+      if (heroEnd <= 0) return false;
+
+      const currentY = Math.max(window.scrollY, lenis?.scroll ?? 0);
+      if (currentY > heroEnd + 20) return false;
+
+      const rawDisplayed = heroEl.dataset.displayedFrame;
+      if (rawDisplayed === undefined) return false;
+      const displayedFrame = Number(rawDisplayed);
+      if (!Number.isFinite(displayedFrame)) return false;
+
+      const scrollable = Math.max(1, heroEl.offsetHeight - window.innerHeight);
+      const displayedY = heroEl.offsetTop + (displayedFrame / 239) * scrollable;
+
+      if (
+        (direction < 0 && currentY > displayedY + 20) ||
+        (direction > 0 && currentY < displayedY - 20)
+      ) {
+        if (lenis) {
+          lenis.scrollTo(displayedY, { immediate: true });
+        }
+        window.scrollTo(0, displayedY);
+        window.dispatchEvent(
+          new CustomEvent('hero:sync-target', { detail: displayedFrame / 239 })
+        );
+        return true;
+      }
+
+      return false;
+    };
+
+    // On smartphone (< 768px), skip all Hero scroll-locks so native touch & wheel scrub all 240 frames freely
+    if (isMobileAtMount) {
+      let mobileLastTouchY: number | null = null;
+
+      const handleMobileScroll = () => {
+        updateMobilePrompt(window.scrollY);
+      };
+
+      const handleMobileTouchStart = (e: TouchEvent) => {
+        mobileLastTouchY = e.touches[0]?.clientY ?? null;
+      };
+
+      const handleMobileTouchMove = (e: TouchEvent) => {
+        const currentTouchY = e.touches[0]?.clientY;
+        if (currentTouchY === undefined) return;
+        if (mobileLastTouchY === null) {
+          mobileLastTouchY = currentTouchY;
+          return;
+        }
+        const deltaY = mobileLastTouchY - currentTouchY;
+        mobileLastTouchY = currentTouchY;
+
+        if (deltaY < -2) {
+          syncScrollOnReverse(-1);
+        } else if (deltaY > 2) {
+          syncScrollOnReverse(1);
+        }
+      };
+
+      const handleMobileWheel = (e: WheelEvent) => {
+        if (e.deltaY < -1) {
+          syncScrollOnReverse(-1);
+        } else if (e.deltaY > 1) {
+          syncScrollOnReverse(1);
+        }
+      };
+
+      handleMobileScroll();
+      window.addEventListener('scroll', handleMobileScroll, { passive: true });
+      window.addEventListener('resize', handleMobileScroll, { passive: true });
+      window.addEventListener('touchstart', handleMobileTouchStart, { passive: true });
+      window.addEventListener('touchmove', handleMobileTouchMove, { passive: true });
+      window.addEventListener('wheel', handleMobileWheel, { passive: true });
+      window.addEventListener('hero:frame-progress', handleHeroFrameProgress);
+
+      return () => {
+        window.removeEventListener('scroll', handleMobileScroll);
+        window.removeEventListener('resize', handleMobileScroll);
+        window.removeEventListener('touchstart', handleMobileTouchStart);
+        window.removeEventListener('touchmove', handleMobileTouchMove);
+        window.removeEventListener('wheel', handleMobileWheel);
+        window.removeEventListener('hero:frame-progress', handleHeroFrameProgress);
+        lenisRef.current = null;
+      };
+    }
+
     let lastTouchY: number | null = null;
 
-    // Only enforces the mandatory "Click here to know more about Me" exit at the end of Hero;
+    // Desktop/Tablet (>= 768px): enforces mandatory "Click here to know more about Me" exit at the end of Hero;
     // once past Hero, Lenis scrolls continuously across all post-Hero pages with zero locks.
     const handleWheel = (e: WheelEvent) => {
       const target = e.target as HTMLElement | null;
       if (target && target.closest('[data-lenis-prevent]')) return;
       if (Math.abs(e.deltaY) < 1) return;
 
+      if (e.deltaY < 0) {
+        syncScrollOnReverse(-1);
+      } else {
+        syncScrollOnReverse(1);
+      }
+
+      if (isSmartphone()) return;
+
       const hs = heroStateRef.current;
       if (hs.unlocked) return;
 
       const heroEnd = getHeroEnd();
-      const currentY = Math.max(window.scrollY, lenis.scroll ?? 0);
+      const currentY = Math.max(window.scrollY, lenis?.scroll ?? 0);
 
-      if (currentY < heroEnd - 100) {
+      if (heroFramePercent < 95) {
         hs.settledAt = null;
         setPromptIfChanged(false, 0);
+      } else if (!hs.unlocked && currentY <= heroEnd + 160) {
+        setPromptIfChanged(true, hs.settledAt !== null && currentY >= heroEnd - 14 ? 1 : 0);
+      }
+
+      if (currentY < heroEnd - 14) {
+        if (currentY < heroEnd - 100) {
+          hs.settledAt = null;
+        }
         return;
       }
 
       // Allow scrolling UP freely at any time to rewind Hero frames
       if (e.deltaY < 0) {
-        if (currentY < heroEnd - 90) {
+        if (heroFramePercent < 95) {
           setPromptIfChanged(false, 0);
         }
         return;
@@ -146,18 +299,18 @@ export function App() {
 
         if (hs.settledAt === null) {
           hs.settledAt = performance.now();
-          lenis.scrollTo(heroEnd, { immediate: true });
+          lenis?.scrollTo(heroEnd, { immediate: true });
           setPromptIfChanged(true, 0);
         } else {
           if (currentY > heroEnd + 1) {
-            lenis.scrollTo(heroEnd, { immediate: true });
+            lenis?.scrollTo(heroEnd, { immediate: true });
           }
           setPromptIfChanged(true, 1);
         }
       }
     };
 
-    // Mobile Touch Gate at Hero frame 240/240: blocks downward swipe past heroEnd while allowing upward rewind
+    // Touch Gate at Hero frame 240/240 (Desktop/Tablet touch only; smartphones < 768px remain unlocked)
     const handleTouchStart = (e: TouchEvent) => {
       const target = e.target as HTMLElement | null;
       if (target && target.closest('[data-lenis-prevent], [data-hero-enter-btn]')) {
@@ -181,15 +334,23 @@ export function App() {
       const deltaY = lastTouchY - currentTouchY; // > 0 means swiping up to scroll DOWN
       lastTouchY = currentTouchY;
 
+      if (deltaY < -2) {
+        syncScrollOnReverse(-1);
+      } else if (deltaY > 2) {
+        syncScrollOnReverse(1);
+      }
+
+      if (isSmartphone()) return;
+
       const hs = heroStateRef.current;
       if (hs.unlocked) return;
 
       const heroEnd = getHeroEnd();
-      const currentY = Math.max(window.scrollY, lenis.scroll ?? 0);
+      const currentY = Math.max(window.scrollY, lenis?.scroll ?? 0);
 
       // Upward rewind swipe (finger moving down) is always unlocked
       if (deltaY < -2) {
-        if (currentY < heroEnd - 90) {
+        if (heroFramePercent < 95) {
           hs.settledAt = null;
           setPromptIfChanged(false, 0);
         }
@@ -210,23 +371,32 @@ export function App() {
 
         if (window.scrollY > heroEnd + 1) {
           window.scrollTo(0, heroEnd);
-          lenis.scrollTo(heroEnd, { immediate: true });
+          lenis?.scrollTo(heroEnd, { immediate: true });
         }
       }
     };
 
     const clampHeroBoundary = (scrollPos: number) => {
+      if (isSmartphone()) {
+        updateMobilePrompt(scrollPos);
+        return;
+      }
+
       const heroEnd = getHeroEnd();
       const hs = heroStateRef.current;
 
       if (scrollPos < heroEnd - 100) {
         hs.unlocked = false;
         hs.settledAt = null;
-        setPromptIfChanged(false, 0);
-        return;
       }
 
-      if (hs.unlocked) return;
+      if (heroFramePercent < 95) {
+        setPromptIfChanged(false, 0);
+      } else if (!hs.unlocked && scrollPos <= heroEnd + 160) {
+        setPromptIfChanged(true, hs.settledAt !== null && scrollPos >= heroEnd - 10 ? 1 : 0);
+      }
+
+      if (hs.unlocked || scrollPos < heroEnd - 10) return;
 
       if (scrollPos >= heroEnd - 10) {
         if (hs.settledAt === null) {
@@ -235,14 +405,16 @@ export function App() {
         }
         if (scrollPos > heroEnd + 1) {
           window.scrollTo(0, heroEnd);
-          lenis.scrollTo(heroEnd, { immediate: true });
+          lenis?.scrollTo(heroEnd, { immediate: true });
         }
       }
     };
 
-    const unsubscribeScroll = lenis.on('scroll', ({ scroll }) => {
-      clampHeroBoundary(scroll);
-    });
+    const unsubscribeScroll = lenis
+      ? lenis.on('scroll', ({ scroll }) => {
+          clampHeroBoundary(scroll);
+        })
+      : () => {};
 
     const handleNativeScroll = () => {
       clampHeroBoundary(window.scrollY);
@@ -252,10 +424,11 @@ export function App() {
     window.addEventListener('touchstart', handleTouchStart, { passive: true, capture: true });
     window.addEventListener('touchmove', handleTouchMove, { passive: false, capture: true });
     window.addEventListener('scroll', handleNativeScroll, { passive: true });
+    window.addEventListener('hero:frame-progress', handleHeroFrameProgress);
 
     let rafId = 0;
     const raf = (time: number) => {
-      lenis.raf(time);
+      lenis?.raf(time);
       rafId = window.requestAnimationFrame(raf);
     };
     rafId = window.requestAnimationFrame(raf);
@@ -266,8 +439,9 @@ export function App() {
       window.removeEventListener('touchstart', handleTouchStart, { capture: true });
       window.removeEventListener('touchmove', handleTouchMove, { capture: true });
       window.removeEventListener('scroll', handleNativeScroll);
+      window.removeEventListener('hero:frame-progress', handleHeroFrameProgress);
       window.cancelAnimationFrame(rafId);
-      lenis.destroy();
+      lenis?.destroy();
       lenisRef.current = null;
     };
   }, []);
