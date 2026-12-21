@@ -23,60 +23,487 @@ interface CommandHistory {
   res: React.ReactNode;
 }
 
-const calculateAgeFromDob = (year: number, monthIndex: number, day: number): number => {
+const getAge = (birthDate: string): number => {
+  const [year, month, day] = birthDate.split('-').map(Number);
   const today = new Date();
   let age = today.getFullYear() - year;
-  const monthDiff = today.getMonth() - monthIndex;
+  const monthDiff = today.getMonth() + 1 - month;
   if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < day)) {
     age--;
   }
   return age;
 };
 
-const renderFullProfileSummary = (age: number): React.ReactNode => (
-  <div className="space-y-2 text-slate-300">
-    <div className="text-[#00F5FF] font-semibold">Pullingal Soorath &bull; Portfolio Knowledge Base</div>
-    <div className="space-y-0.5">
-      <div>
-        <span className="text-slate-400">Name:</span> <span className="text-white">Pullingal Soorath</span>
-      </div>
-      <div>
-        <span className="text-slate-400">Age:</span>{' '}
-        <span className="text-white">{age} years old</span>{' '}
-        <span className="text-slate-400">(DOB: 09/05/2001)</span>
-      </div>
-      <div>
-        <span className="text-slate-400">Current Status:</span>{' '}
-        <span className="text-emerald-400">Freelancer &bull; Flutter Developer</span>
-      </div>
-      <div>
-        <span className="text-slate-400">Role:</span> Flutter Developer &bull; UI/UX Designer &bull; Web Designer
-      </div>
-      <div>
-        <span className="text-slate-400">Place:</span> Thirupuram, Trivandrum, Kerala, India
-      </div>
-      <div>
-        <span className="text-slate-400">Phone:</span> <span className="text-[#00F5FF]">+91 7025 2435 79</span>
-      </div>
-      <div>
-        <span className="text-slate-400">Email:</span>{' '}
-        <span className="text-[#00F5FF]">pullingalsoorath@gmail.com</span>
-      </div>
-      <div>
-        <span className="text-slate-400">GitHub:</span> https://github.com/PullingalSoorath
-      </div>
-      <div>
-        <span className="text-slate-400">LinkedIn:</span> https://www.linkedin.com/in/pullingal-soorath
-      </div>
-    </div>
-    <div className="pt-1 text-slate-400">
-      Try specific queries like <span className="text-[#00F5FF]">thanusree</span>,{' '}
-      <span className="text-[#00F5FF]">optimuz</span>, <span className="text-[#00F5FF]">projects</span>,{' '}
-      <span className="text-[#00F5FF]">skills</span>, <span className="text-[#00F5FF]">timeline</span>, or{' '}
-      <span className="text-[#00F5FF]">help</span>.
-    </div>
-  </div>
+interface TerminalEntry {
+  keys: string[];
+  response: (age: number) => React.ReactNode;
+}
+
+const LinkText: React.FC<{ href: string }> = ({ href }) => (
+  <a
+    href={href}
+    target="_blank"
+    rel="noopener noreferrer"
+    className="text-[#00F5FF] underline hover:text-white break-all"
+  >
+    {href}
+  </a>
 );
+
+const TERMINAL_DICTIONARY: TerminalEntry[] = [
+  {
+    keys: ['help'],
+    response: () => (
+      <span className="text-slate-300">
+        Available commands: name, whoami, age, email, phone, place, languages, status, hire, pricing, notice, single,
+        skills, flutter, firebase, webrtc, uiux, projects, thanusree, metzup, optimuz, nexcart, gobus, camshare,
+        qualification, education, school, college, bsc, dca, iti, brototype, experience, youtube, pc, goal, linkedin,
+        instagram, github, portfolio, clear.
+      </span>
+    ),
+  },
+  {
+    keys: ['what is your name', 'your name', 'who are you'],
+    response: () => (
+      <span className="text-[#00F5FF]">
+        I&apos;m OPTIMUZ &mdash; the personal assistant of Pullingal Soorath. Type &apos;help&apos; to see what I can
+        tell you!
+      </span>
+    ),
+  },
+  {
+    keys: ['how are you', 'how r u', 'how are u', 'hru', 'how you doing'],
+    response: () => (
+      <span className="text-[#00F5FF]">
+        All systems running smoothly at 60fps! I&apos;m OPTIMUZ, here to help you explore Soorath&apos;s work. How can I
+        help you?
+      </span>
+    ),
+  },
+  {
+    keys: ['whats going on', "what's going on", "what's up", 'whats up', 'wassup', 'what are you doing'],
+    response: () => (
+      <span className="text-slate-200">
+        Just assisting visitors on Pullingal Soorath&apos;s portfolio! Ask me about &apos;projects&apos;,
+        &apos;skills&apos;, &apos;experience&apos;, or &apos;hire&apos;.
+      </span>
+    ),
+  },
+  {
+    keys: ['are you ai', 'are you a bot', 'are you real'],
+    response: () => (
+      <span className="text-[#00F5FF]">
+        I&apos;m OPTIMUZ, Pullingal Soorath&apos;s interactive portfolio assistant &mdash; fast, helpful, and always
+        online.
+      </span>
+    ),
+  },
+  {
+    keys: ['who made you', 'who built you', 'who created you'],
+    response: () => (
+      <span className="text-[#00F5FF]">
+        I&apos;m OPTIMUZ, built by Pullingal Soorath to assist you around his portfolio.
+      </span>
+    ),
+  },
+  {
+    keys: ['good morning', 'gm'],
+    response: () => (
+      <span className="text-[#00F5FF]">
+        Good morning! I&apos;m OPTIMUZ, Pullingal Soorath&apos;s assistant. How can I help you today?
+      </span>
+    ),
+  },
+  {
+    keys: ['good afternoon'],
+    response: () => (
+      <span className="text-[#00F5FF]">
+        Good afternoon! Ready to assist &mdash; try &apos;projects&apos;, &apos;skills&apos;, or &apos;whoami&apos;.
+      </span>
+    ),
+  },
+  {
+    keys: ['good evening'],
+    response: () => (
+      <span className="text-[#00F5FF]">
+        Good evening! Welcome &mdash; ask me anything about Pullingal Soorath&apos;s work.
+      </span>
+    ),
+  },
+  {
+    keys: ['good night', 'gn'],
+    response: () => (
+      <span className="text-[#00F5FF]">
+        Good night! Catch you next session &mdash; type &apos;contact&apos; anytime if you&apos;d like to reach Soorath.
+      </span>
+    ),
+  },
+  {
+    keys: ['fullname', 'full name', 'name'],
+    response: () => <span className="text-slate-200">Pullingal Soorath (goes by Soorath)</span>,
+  },
+  {
+    keys: ['whoami'],
+    response: () => (
+      <span className="text-slate-200">
+        Pullingal Soorath &mdash; Self-taught Flutter Developer, UI/UX Designer &amp; Web Designer from Kerala, India.
+      </span>
+    ),
+  },
+  {
+    keys: ['age', 'dob', 'birthday', 'date of birth'],
+    response: (age) => <span className="text-slate-200">{age} years old (Born: May 9, 2001)</span>,
+  },
+  {
+    keys: ['email', 'mail'],
+    response: () => <span className="text-[#00F5FF]">pullingalsoorath@gmail.com</span>,
+  },
+  {
+    keys: ['phone', 'number', 'whatsapp', 'contact'],
+    response: () => <span className="text-[#00F5FF]">+91 7025 2435 79 (Call / WhatsApp)</span>,
+  },
+  {
+    keys: ['linkedin'],
+    response: () => <LinkText href="https://www.linkedin.com/in/pullingal-soorath" />,
+  },
+  {
+    keys: ['instagram', 'insta'],
+    response: () => <LinkText href="https://www.instagram.com/pullingal_soorath/" />,
+  },
+  {
+    keys: ['github', 'git'],
+    response: () => <LinkText href="https://github.com/pullingalsoorath" />,
+  },
+  {
+    keys: ['portfolio', 'website'],
+    response: () => <LinkText href="https://pullingal-soorath.web.app/" />,
+  },
+  {
+    keys: ['place', 'location', 'city', 'from'],
+    response: () => <span className="text-slate-200">Thirupuram, Thiruvananthapuram, Kerala, India.</span>,
+  },
+  {
+    keys: ['languages', 'language', 'lang'],
+    response: () => <span className="text-slate-200">English &amp; Malayalam.</span>,
+  },
+  {
+    keys: ['noticeperiod', 'notice period', 'notice'],
+    response: () => <span className="text-slate-200">No notice period &mdash; I&apos;m a freelancer now.</span>,
+  },
+  {
+    keys: ['status', 'current', 'job'],
+    response: () => <span className="text-emerald-400">Freelancer, Flutter Developer.</span>,
+  },
+  {
+    keys: ['hire', 'available', 'freelance', 'freelancer'],
+    response: () => <span className="text-emerald-400">Available for Full-time &amp; Freelance.</span>,
+  },
+  {
+    keys: ['pricing', 'price', 'salary', 'rate'],
+    response: () => <span className="text-slate-200">Based on work.</span>,
+  },
+  {
+    keys: ['single', 'relationship', 'married'],
+    response: () => <span className="text-slate-200">Unmarried, Single.</span>,
+  },
+  {
+    keys: ['food', 'fav', 'favorite', 'hobbies', 'hobby'],
+    response: () => <span className="text-slate-300">Hidden.</span>,
+  },
+  {
+    keys: ['setup', 'pc', 'specs'],
+    response: () => (
+      <span className="text-slate-200">
+        Ryzen 7 5700X &bull; GTX 5060 Ti 16GB &bull; 16GB DDR4 &bull; Dual Monitors &bull; HyperX Origins 60.
+      </span>
+    ),
+  },
+  {
+    keys: ['thanusree', 'hospital'],
+    response: () => (
+      <span className="text-slate-200">
+        THANUSREE Hospital Management &amp; POS Suite (v1.1.2&ndash;v1.1.6) &mdash; Live production app for billing,
+        pharmacy POS &amp; inventory across Web, Windows &amp; Android. Private/NDA protected.
+      </span>
+    ),
+  },
+  {
+    keys: ['metzup', 'metzyou'],
+    response: () => (
+      <span className="text-slate-200">
+        Cross-platform Flutter &amp; Firebase social/dating app with real-time Near Me radar, messaging, WebRTC
+        audio/video calls &amp; age verification.
+      </span>
+    ),
+  },
+  {
+    keys: ['optimuz', 'jarvis'],
+    response: () => (
+      <span className="text-slate-200">
+        Voice-interactive AI live companion inspired by J.A.R.V.I.S. &mdash; featuring full-duplex STT/TTS, barge-in
+        interruption &amp; echo shield.
+      </span>
+    ),
+  },
+  {
+    keys: ['nexcart'],
+    response: () => <span className="text-slate-200">E-commerce web app built with HTML, CSS, JavaScript &amp; Firebase.</span>,
+  },
+  {
+    keys: ['gobus'],
+    response: () => (
+      <span className="text-slate-200">
+        Bus ticket booking web app prototype built with HTML, CSS, Bootstrap &amp; JavaScript.
+      </span>
+    ),
+  },
+  {
+    keys: ['camshare'],
+    response: () => (
+      <span className="text-slate-200">
+        Low-latency Android-to-PC webcam streaming utility via RTSP/HTTP for OBS Studio.
+      </span>
+    ),
+  },
+  {
+    keys: ['flutter'],
+    response: () => (
+      <span className="text-slate-200">
+        Primary framework &mdash; 3+ years building cross-platform Android, Web &amp; Windows Desktop apps.
+      </span>
+    ),
+  },
+  {
+    keys: ['database', 'firebase', 'db'],
+    response: () => (
+      <span className="text-slate-200">
+        Firebase (Cloud Firestore &amp; Realtime Database) for cloud sync, plus SQFlite, Hive &amp; Shared Preferences
+        for local storage.
+      </span>
+    ),
+  },
+  {
+    keys: ['webrtc'],
+    response: () => (
+      <span className="text-slate-200">
+        Used for zero-cost peer-to-peer audio and video calling (e.g., in MetzUP).
+      </span>
+    ),
+  },
+  {
+    keys: ['uiux', 'ui/ux', 'figma', 'design'],
+    response: () => (
+      <span className="text-slate-200">
+        Clean, modern UI/UX and web design crafted in Figma, Adobe XD &amp; Photoshop.
+      </span>
+    ),
+  },
+  {
+    keys: ['school', 'plustwo', 'plus two', 'hss', 'highersecondary', '12th'],
+    response: () => (
+      <span className="text-slate-200">
+        Higher Secondary Education (2017&ndash;2019) at P K S H S S Kanjiramkulam.
+      </span>
+    ),
+  },
+  {
+    keys: ['college', 'university', 'msu'],
+    response: () => (
+      <span className="text-slate-200">
+        Manonmaniam Sundaranar (MS) University &mdash; currently pursuing B.Sc. Computer Science.
+      </span>
+    ),
+  },
+  {
+    keys: ['bsc', 'degree', 'cs', 'computerscience', 'graduation'],
+    response: () => (
+      <span className="text-slate-200">
+        B.Sc. Computer Science at Manonmaniam Sundaranar (MS) University (5th-semester coursework completed in DBMS,
+        Digital Image Processing, Data Analytics using R, and Software Engineering).
+      </span>
+    ),
+  },
+  {
+    keys: ['dca', 'diploma', 'computerapplication'],
+    response: () => (
+      <span className="text-slate-200">
+        Diploma in Computer Application (DCA) (2017&ndash;2018) from Pearl Computer Institution (C-DIT).
+      </span>
+    ),
+  },
+  {
+    keys: ['iti', 'trade', 'technical'],
+    response: () => (
+      <span className="text-slate-200">
+        Industrial Training Institution (ITI) (2019&ndash;2022) at Govt. ITI Dhanuvachapuram.
+      </span>
+    ),
+  },
+  {
+    keys: ['brototype', 'internship', 'intern', 'training', 'course'],
+    response: () => (
+      <span className="text-slate-200">
+        Flutter Developer Internship at Brototype (2022&ndash;2023) &mdash; intensive self-learning environment focused
+        on rapid adaptation to new technologies and weekly mentorship reviews.
+      </span>
+    ),
+  },
+  {
+    keys: ['qualification', 'qualifications', 'education', 'study', 'studies', 'academic'],
+    response: () => (
+      <div className="space-y-0.5 text-slate-200">
+        <div className="text-[#00F5FF] font-semibold">Qualifications:</div>
+        <div>&bull; B.Sc. Computer Science &mdash; MS University (Ongoing)</div>
+        <div>&bull; ITI (2019&ndash;2022) &mdash; Govt. ITI Dhanuvachapuram</div>
+        <div>&bull; DCA (2017&ndash;2018) &mdash; Pearl Computer Institution (C-DIT)</div>
+        <div>&bull; Higher Secondary (2017&ndash;2019) &mdash; P K S H S S Kanjiramkulam</div>
+        <div>&bull; Flutter Developer Internship (2022&ndash;2023) &mdash; Brototype</div>
+      </div>
+    ),
+  },
+  {
+    keys: ['experience', 'exp'],
+    response: () => (
+      <span className="text-slate-200">
+        3+ years in Flutter/Web development + previous Sales Executive role at HP World (LuLu Mall, Trivandrum).
+      </span>
+    ),
+  },
+  {
+    keys: ['gaming', 'youtube', 'yt'],
+    response: () => (
+      <span className="text-slate-200">
+        Content creator &amp; streamer on OPTIMUZ GAMING (500+ subs) &mdash; GTA V/RP, PUBG PC, Blood Strike, RDR2 RP
+        &amp; co-op games.
+      </span>
+    ),
+  },
+  {
+    keys: ['goal', 'dream', 'vision'],
+    response: () => (
+      <span className="text-slate-200">
+        Exploring AI, robotics, future innovations, and next-gen software built for our future world.
+      </span>
+    ),
+  },
+  {
+    keys: ['role', 'bio', 'about'],
+    response: () => (
+      <span className="text-slate-200">
+        Flutter Developer, UI/UX Designer &amp; Web Designer with 3+ years building cross-platform mobile, web, and
+        desktop apps.
+      </span>
+    ),
+  },
+  {
+    keys: ['skills', 'stack'],
+    response: () => (
+      <span className="text-slate-200">
+        Flutter, Dart, Firebase (Firestore, Auth, Cloud Functions, Hosting), WebRTC, HTML, CSS, Bootstrap, JavaScript,
+        Figma, Adobe XD, Photoshop.
+      </span>
+    ),
+  },
+  {
+    keys: ['projects', 'work'],
+    response: () => (
+      <span className="text-slate-200">
+        THANUSREE Hospital Suite, MetzUP (social/dating app), OPTIMUZ (JARVIS-inspired AI live companion), NexCart,
+        GoBus, CamShare, and 3D Rally.
+      </span>
+    ),
+  },
+  {
+    keys: ['hack', 'matrix'],
+    response: () => (
+      <span className="text-emerald-400">
+        Initializing neural bypass... Access denied. Try &apos;projects&apos; instead.
+      </span>
+    ),
+  },
+  {
+    keys: ['coffee'],
+    response: () => <span className="text-amber-300">418 I&apos;m a teapot. Fueling code with focus.</span>,
+  },
+  {
+    keys: ['reboot'],
+    response: () => (
+      <span className="text-[#00F5FF]">Rebooting OPTIMUZ assistant... Done. Ready to help!</span>
+    ),
+  },
+  {
+    keys: ['hi', 'hello', 'hai', 'hey', 'yo', 'hola', 'sup'],
+    response: () => (
+      <span className="text-[#00F5FF]">
+        Hi! I&apos;m OPTIMUZ, the assistant of Pullingal Soorath. How can I help you?
+      </span>
+    ),
+  },
+];
+
+const MODERATION_REPLIES = [
+  "Easy there. I'm OPTIMUZ — built for innovation, not insults. Try 'projects' or 'skills' instead.",
+  "Language filter triggered. Let's keep this space respectful and productive. Type 'help' to see what I can do.",
+  "Access denied for negativity. Ask me something worth answering — like 'optimuz', 'thanusree', or 'hire'.",
+  "I don't process disrespect. Resetting focus... How can I actually help you explore Soorath's work?",
+  "Not cool. If you're here to build, learn, or hire, I'm all ears. Otherwise, 'clear' is right at the top.",
+];
+
+const MODERATION_MUTE_REPLY =
+  "Multiple violations detected. OPTIMUZ is muting abusive input for this session. Type 'clear' to start fresh with respect.";
+
+const ABUSIVE_WORD_REGEX =
+  /\b(?:fuck|fucking|fucker|fucked|fck|f[*u]+ck|shit|shitty|bullshit|sh[*i]+t|bitch|bitches|b[*i]+tch|asshole|a[*s]{2}hole|ass|bastard|dick|cock|cunt|pussy|whore|slut|motherfucker|mf|dumbass|idiot|idiots|moron|stupid|loser|pathetic|trash|garbage|useless|stfu|gtfo|wtf|suck|sucks|crap|jerk|douche|scum|myre|myru|thayoli|thendi|patti|poori|poorimone|kundan|kunna|oombi|oomb|kazhuveri|mairan|mairu|naye|nayinte|potta|pottan|mandan|mandathi|chetta)\b/i;
+
+const SPACED_ABUSE_REGEX =
+  /\b(?:f[\s.*_-]*u[\s.*_-]*c[\s.*_-]*k|s[\s.*_-]*h[\s.*_-]*i[\s.*_-]*t|b[\s.*_-]*i[\s.*_-]*t[\s.*_-]*c[\s.*_-]*h|m[\s.*_-]*y[\s.*_-]*r[\s.*_-]*[eu])\b/i;
+
+const containsAbusiveLanguage = (rawInput: string): boolean => {
+  const lower = rawInput.trim().toLowerCase();
+  if (!lower) return false;
+
+  if (ABUSIVE_WORD_REGEX.test(lower) || SPACED_ABUSE_REGEX.test(lower)) {
+    return true;
+  }
+
+  const deobfuscated = lower
+    .replace(/@/g, 'a')
+    .replace(/\$/g, 's')
+    .replace(/0/g, 'o')
+    .replace(/[1!]/g, 'i')
+    .replace(/3/g, 'e')
+    .replace(/4/g, 'a')
+    .replace(/5/g, 's')
+    .replace(/7/g, 't');
+
+  const collapsedSingle = deobfuscated.replace(/(.)\1{2,}/g, '$1');
+  const collapsedDouble = deobfuscated.replace(/(.)\1{2,}/g, '$1$1');
+
+  return (
+    ABUSIVE_WORD_REGEX.test(deobfuscated) ||
+    ABUSIVE_WORD_REGEX.test(collapsedSingle) ||
+    ABUSIVE_WORD_REGEX.test(collapsedDouble)
+  );
+};
+
+const escapeRegExp = (str: string): string => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+const matchTerminalEntry = (normalized: string): TerminalEntry | undefined => {
+  // 1. Exact command or alias match
+  const exact = TERMINAL_DICTIONARY.find((entry) => entry.keys.includes(normalized));
+  if (exact) return exact;
+
+  // 2. Word-boundary keyword match for natural questions (e.g. "what is your age?")
+  const wordMatch = TERMINAL_DICTIONARY.find((entry) =>
+    entry.keys.some((key) => new RegExp(`(^|[^a-z0-9])${escapeRegExp(key)}([^a-z0-9]|$)`, 'i').test(normalized))
+  );
+  if (wordMatch) return wordMatch;
+
+  // 3. Fallback substring match for longer keywords (4+ chars) inside compound phrases
+  return TERMINAL_DICTIONARY.find((entry) =>
+    entry.keys.some((key) => key.length >= 4 && normalized.includes(key))
+  );
+};
 
 export const ContactSection: React.FC<ContactSectionProps> = ({ onOpenCVModal }) => {
   // Form State
@@ -98,15 +525,28 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onOpenCVModal })
       cmd: 'init-session',
       res: (
         <span className="text-slate-400">
-          Connected to Pullingal Soorath Neural Node [v3.8]. Type{' '}
-          <strong className="text-[#00F5FF]">help</strong> or ask anything (name, age, email, place, projects, skills...).
+          Hi, I&apos;m <strong className="text-[#00F5FF]">OPTIMUZ</strong> &mdash; the assistant of Pullingal Soorath.
+          How can I help you? Type <strong className="text-[#00F5FF]">&apos;help&apos;</strong> or ask me anything (name,
+          age, email, place, projects, skills...).
         </span>
       ),
     },
   ]);
   const terminalContainerRef = useRef<HTMLDivElement>(null);
   const terminalCardRef = useRef<HTMLDivElement>(null);
+  const cliInputRef = useRef<HTMLInputElement>(null);
+  const muteTimerRef = useRef<number | null>(null);
   const [isTerminalSelected, setIsTerminalSelected] = useState(false);
+  const [warningCount, setWarningCount] = useState(0);
+  const [isMutedCooldown, setIsMutedCooldown] = useState(false);
+
+  useEffect(() => {
+    return () => {
+      if (muteTimerRef.current !== null) {
+        window.clearTimeout(muteTimerRef.current);
+      }
+    };
+  }, []);
 
   // Click outside or Escape to deselect terminal & restore normal page scroll
   useEffect(() => {
@@ -116,12 +556,14 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onOpenCVModal })
       const target = e.target as Node | null;
       if (terminalCardRef.current && target && !terminalCardRef.current.contains(target)) {
         setIsTerminalSelected(false);
+        cliInputRef.current?.blur();
       }
     };
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setIsTerminalSelected(false);
+        cliInputRef.current?.blur();
       }
     };
 
@@ -195,60 +637,63 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onOpenCVModal })
     }
   };
 
+  const resetTerminalSession = () => {
+    if (muteTimerRef.current !== null) {
+      window.clearTimeout(muteTimerRef.current);
+      muteTimerRef.current = null;
+    }
+    setTerminalHistory([]);
+    setCliInput('');
+    setWarningCount(0);
+    setIsMutedCooldown(false);
+  };
+
   const handleTerminalSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const rawCmd = cliInput.trim();
     const cmd = rawCmd.toLowerCase();
     if (!cmd) return;
 
-    sound.playTerminalBeep(750);
+    if (cmd === 'clear') {
+      sound.playTerminalBeep(750);
+      resetTerminalSession();
+      return;
+    }
 
-    if (cmd === 'clear' || cmd === 'cls' || cmd === 'reset') {
-      setTerminalHistory([]);
+    if (isMutedCooldown) return;
+
+    // 1. Moderation / abuse filter check before command matching
+    if (containsAbusiveLanguage(rawCmd)) {
+      sound.playTerminalBeep(320);
+      const nextWarning = warningCount + 1;
+      setWarningCount(nextWarning);
+
+      let moderationOutput: React.ReactNode;
+      if (nextWarning >= 3) {
+        moderationOutput = <div className="text-amber-300">{MODERATION_MUTE_REPLY}</div>;
+        setIsMutedCooldown(true);
+        if (muteTimerRef.current !== null) {
+          window.clearTimeout(muteTimerRef.current);
+        }
+        muteTimerRef.current = window.setTimeout(() => {
+          setIsMutedCooldown(false);
+          muteTimerRef.current = null;
+        }, 5000);
+      } else {
+        const reply = MODERATION_REPLIES[Math.floor(Math.random() * MODERATION_REPLIES.length)];
+        moderationOutput = <div className="text-amber-300">{reply}</div>;
+      }
+
+      setTerminalHistory((prev) => [...prev, { cmd: rawCmd, res: moderationOutput }]);
       setCliInput('');
       return;
     }
 
-    const age = calculateAgeFromDob(2001, 4, 9); // 09/05/2001 (DD/MM/YYYY)
-    let output: React.ReactNode = null;
+    sound.playTerminalBeep(750);
+    const age = getAge('2001-05-09');
+    let output: React.ReactNode;
 
-    if (cmd === 'help' || cmd === '?') {
-      output = (
-        <div className="space-y-1 text-slate-300">
-          <div>Available Commands &amp; Natural Queries:</div>
-          <div>
-            <span className="text-[#00F5FF]">name / age / dob / place</span> - Personal details (Age {age}, DOB 09/05/2001)
-          </div>
-          <div>
-            <span className="text-[#00F5FF]">email / phone / number / github / linkedin</span> - Direct coordinates
-          </div>
-          <div>
-            <span className="text-[#00F5FF]">bio / status / experience</span> - Background, freelancing &amp; mission
-          </div>
-          <div>
-            <span className="text-[#00F5FF]">thanusree / optimuz / projects</span> - Flagship &amp; all portfolio apps
-          </div>
-          <div>
-            <span className="text-[#00F5FF]">skills / stack / firebase</span> - Verified Flutter, DB &amp; UI/UX matrix
-          </div>
-          <div>
-            <span className="text-[#00F5FF]">timeline / education / brototype</span> - Career &amp; education phases
-          </div>
-          <div>
-            <span className="text-[#00F5FF]">download-cv</span> - Launch interactive Resume CV downloader
-          </div>
-          <div>
-            <span className="text-[#00F5FF]">ping / sudo hire / clear</span> - Node ping, hire trigger, reset
-          </div>
-        </div>
-      );
-    } else if (cmd === 'ping') {
-      output = (
-        <div className="text-emerald-400">
-          PONG! Reply from Thirupuram Node [127.0.0.1]: bytes=32 time=11ms TTL=64 (60 FPS Locked)
-        </div>
-      );
-    } else if (cmd === 'sudo hire' || cmd === 'hire' || cmd === 'hire me') {
+    if (cmd === 'sudo hire') {
       confetti({
         particleCount: 150,
         spread: 90,
@@ -258,243 +703,27 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onOpenCVModal })
       sound.playSuccess();
       output = (
         <div className="text-[#00F5FF] font-bold">
-          ACCESS GRANTED: Pullingal Soorath (Freelancer &bull; Flutter Developer) is ready to architect your next mobile, web, or desktop product! Reach out at +91 7025 2435 79 or pullingalsoorath@gmail.com.
+          ACCESS GRANTED: Pullingal Soorath is available for Full-time &amp; Freelance! Call / WhatsApp +91 7025 2435 79 or email pullingalsoorath@gmail.com.
         </div>
       );
-    } else if (cmd === 'download-cv' || cmd === 'cv' || /\b(download.?cv|resume)\b/.test(cmd)) {
-      onOpenCVModal();
-      output = <div className="text-[#7C4DFF]">Launching Terminal CV Compiler modal (PULLINGAL_SOORATH_Resume.pdf)...</div>;
-    } else if (/^(hi|hello|hey|yo|hola|namaste|good morning|good afternoon|good evening)\b/.test(cmd)) {
+    } else if (cmd === 'sudo' || cmd.startsWith('sudo ')) {
       output = (
-        <div className="space-y-1 text-slate-300">
-          <div className="text-[#00F5FF]">Hello! Welcome to Pullingal Soorath&apos;s interactive terminal.</div>
-          <div>
-            Ask me anything about Pullingal &mdash; e.g. <span className="text-white">name</span>,{' '}
-            <span className="text-white">age</span>, <span className="text-white">email</span>,{' '}
-            <span className="text-white">phone</span>, <span className="text-white">place</span>,{' '}
-            <span className="text-white">thanusree</span>, <span className="text-white">optimuz</span>,{' '}
-            <span className="text-white">skills</span>, <span className="text-white">projects</span>, or{' '}
-            <span className="text-white">education</span>.
-          </div>
+        <div className="text-rose-400">
+          Permission denied: guest is not in the sudoers file. Nice try!
         </div>
       );
-    } else if (/\b(everything|all info|full info|all details|tell me all)\b/.test(cmd)) {
-      output = renderFullProfileSummary(age);
+    } else if (cmd === 'cv' || cmd === 'resume' || cmd === 'download-cv' || /\b(download.?cv|resume|cv)\b/.test(cmd)) {
+      onOpenCVModal();
+      output = <div className="text-[#7C4DFF]">Launching Terminal CV Compiler modal...</div>;
     } else {
-      const blocks: React.ReactNode[] = [];
-
-      if (/\b(name|full name|fullname|who are you|whoami|developer|author|owner)\b/.test(cmd)) {
-        blocks.push(
-          <div key="name">
-            <span className="text-[#00F5FF]">Name:</span>{' '}
-            <span className="text-white font-semibold">Pullingal Soorath</span> &mdash; Flutter Developer &bull; UI/UX &amp; Web Designer
-          </div>
-        );
-      }
-
-      if (/\b(age|old|dob|date of birth|birth|birthday|born)\b/.test(cmd)) {
-        blocks.push(
-          <div key="age">
-            <span className="text-[#00F5FF]">Age:</span>{' '}
-            <span className="text-white font-semibold">{age} years old</span>{' '}
-            <span className="text-slate-400">(Date of Birth: 09/05/2001)</span>
-          </div>
-        );
-      }
-
-      if (/\b(email|e-mail|mail|gmail)\b/.test(cmd)) {
-        blocks.push(
-          <div key="email">
-            <span className="text-[#00F5FF]">Email:</span>{' '}
-            <span className="text-white font-semibold">pullingalsoorath@gmail.com</span>
-          </div>
-        );
-      }
-
-      if (/\b(phone|number|mobile|call|tel|whatsapp|ph|contact number)\b/.test(cmd)) {
-        blocks.push(
-          <div key="phone">
-            <span className="text-[#00F5FF]">Phone:</span>{' '}
-            <span className="text-white font-semibold">+91 7025 2435 79</span>
-          </div>
-        );
-      }
-
-      if (/\b(place|location|address|where|live|lives|from|city|state|country|native|hometown|thirupuram|trivandrum|kerala|india)\b/.test(cmd)) {
-        blocks.push(
-          <div key="place">
-            <span className="text-[#00F5FF]">Place / Location:</span>{' '}
-            <span className="text-white font-semibold">Thirupuram, Trivandrum, Kerala, India</span>
-          </div>
-        );
-      }
-
-      if (/\b(status|freelance|freelancer|available|availability|role|job|position)\b/.test(cmd)) {
-        blocks.push(
-          <div key="status">
-            <span className="text-[#00F5FF]">Current Status:</span>{' '}
-            <span className="text-emerald-400 font-semibold">Freelancer &bull; Flutter Developer</span>{' '}
-            (Available for freelance &amp; full-time opportunities)
-          </div>
-        );
-      }
-
-      if (/\b(github|git|repo|repositories|source)\b/.test(cmd)) {
-        blocks.push(
-          <div key="github">
-            <span className="text-[#00F5FF]">GitHub:</span>{' '}
-            <a
-              href="https://github.com/PullingalSoorath"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-white underline hover:text-[#00F5FF]"
-            >
-              https://github.com/PullingalSoorath
-            </a>
-          </div>
-        );
-      }
-
-      if (/\b(linkedin|social)\b/.test(cmd)) {
-        blocks.push(
-          <div key="linkedin">
-            <span className="text-[#00F5FF]">LinkedIn:</span>{' '}
-            <a
-              href="https://www.linkedin.com/in/pullingal-soorath"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-white underline hover:text-[#00F5FF]"
-            >
-              https://www.linkedin.com/in/pullingal-soorath
-            </a>
-          </div>
-        );
-      }
-
-      if (/\bcontact\b/.test(cmd) && blocks.length === 0) {
-        blocks.push(
-          <div key="contact" className="space-y-0.5">
-            <div className="text-[#00F5FF] font-semibold">Direct Contact Coordinates:</div>
-            <div>Current Status: Freelancer &bull; Flutter Developer</div>
-            <div>Place: Thirupuram, Trivandrum, Kerala, India</div>
-            <div>Phone: +91 7025 2435 79</div>
-            <div>Email: pullingalsoorath@gmail.com</div>
-            <div>GitHub: https://github.com/PullingalSoorath</div>
-            <div>LinkedIn: https://www.linkedin.com/in/pullingal-soorath</div>
-          </div>
-        );
-      }
-
-      if (/\b(thanusree|hospital|hms|pos|pharmacy|gst|fefo)\b/.test(cmd)) {
-        blocks.push(
-          <div key="thanusree" className="space-y-0.5">
-            <div className="text-emerald-400 font-semibold">
-              01 // THANUSREE Hospital Management System &amp; POS Suite (Flagship Production)
-            </div>
-            <div>
-              &bull; Platforms: Web, Windows Desktop &amp; Android (OTA releases v1.1.2&ndash;v1.1.6)
-            </div>
-            <div>
-              &bull; Billing &amp; Print: GST billing with custom items &amp; advance payments, separate Doctor Rx &amp; Lab printouts
-            </div>
-            <div>
-              &bull; Pharmacy Inventory: FEFO batch expiry alerts, loose-unit proportional pricing (g/ml/kg), real-time Firebase sync
-            </div>
-            <div>
-              &bull; Operations: Role-based dashboards, OP queue &amp; certificate editor, dual Wi-Fi/GPS + rotating QR staff attendance
-            </div>
-          </div>
-        );
-      }
-
-      if (/\b(optimuz|jarvis|voice|companion|duplex|barge|echo)\b/.test(cmd)) {
-        blocks.push(
-          <div key="optimuz" className="space-y-0.5">
-            <div className="text-[#00F5FF] font-semibold">
-              02 // OPTIMUZ &mdash; The Live AI Companion (AI Voice System)
-            </div>
-            <div>
-              &bull; J.A.R.V.I.S.-inspired hands-free voice companion with full-duplex real-time STT/TTS pipeline
-            </div>
-            <div>
-              &bull; Pre-roll audio buffering, intelligent silence turn-taking, and instant barge-in interruption
-            </div>
-            <div>
-              &bull; Echo Shield: Hard mic gating during playback, ~350ms cooldown window, and duplicate-word guards
-            </div>
-          </div>
-        );
-      }
-
-      if (/\b(projects?|apps?|showcase|portfolio)\b/.test(cmd)) {
-        blocks.push(
-          <div key="projects" className="space-y-0.5">
-            <div className="text-[#00F5FF] font-semibold">Featured Engineered Projects (8 Shipped):</div>
-            <div>1. THANUSREE Hospital Management &amp; POS Suite (Web, Windows, Android &bull; v1.1.6)</div>
-            <div>2. OPTIMUZ &mdash; The Live AI Companion (Full-Duplex Voice, Barge-In, Echo Shield)</div>
-            <div>3. Real-Time Chat Application (Flutter, Firebase Auth/Firestore, FCM)</div>
-            <div>4. AI Chat Bot (Google Gemini LLM &amp; Firebase)</div>
-            <div>5. Instagram UI Clone (High-Fidelity Flutter UI &amp; Shared Preferences)</div>
-            <div>6. YouTube UI Clone (Responsive Video Cards &amp; Navigation)</div>
-            <div>7. Retro Snake Game (60 FPS CustomPainter Canvas Game)</div>
-            <div>8. Task Flow To-Do App (REST API, Dio &amp; Local Storage)</div>
-          </div>
-        );
-      }
-
-      if (/\b(skills?|stack|tech|tools?|toolset|flutter|dart|firebase|bloc|provider|figma|adobe|photoshop|webrtc|sqflite|hive|html|css)\b/.test(cmd)) {
-        blocks.push(
-          <div key="skills" className="space-y-0.5">
-            <div className="text-[#00F5FF] font-semibold">Verified Skill Matrix:</div>
-            <div>&bull; Flutter &amp; State: Flutter (96%), Dart (95%), BLoC &amp; Provider (94%), Clean Architecture, REST/Dio, WebRTC</div>
-            <div>&bull; Cloud &amp; Local Storage: Firebase Firestore &amp; RTDB (96%), Shared Preferences (95%), Hive (92%), SQFlite (90%)</div>
-            <div>&bull; UI/UX &amp; Web Design: UI/UX &amp; Spatial Ergonomics (95%), Figma &amp; Adobe XD (94%), HTML5 &amp; CSS3 (90%), Photoshop (88%)</div>
-            <div>&bull; Engineering Core: Self-Directed Learning (98%), Git &amp; GitHub (92%), Cross-Platform Desktop/Web/Mobile</div>
-          </div>
-        );
-      }
-
-      if (/\b(timeline|education|study|studies|school|college|iti|dca|brototype|intern|internship|phase|qualification|degree|academic)\b/.test(cmd)) {
-        blocks.push(
-          <div key="timeline" className="space-y-0.5">
-            <div className="text-[#00F5FF] font-semibold">Journey &amp; Education Timeline (5 Phases):</div>
-            <div>&bull; PHASE 01 (2023 - PRESENT): Professional Flutter Developer &mdash; Mobile, Web &amp; Desktop Engineering</div>
-            <div>&bull; PHASE 02 (2022 - 2023): Flutter Developer Internship at Brototype &mdash; Intensive self-learning sprints</div>
-            <div>&bull; PHASE 03 (2019 - 2022): Industrial Training Institution (ITI) &mdash; Govt. ITI Dhanuvachapuram</div>
-            <div>&bull; PHASE 04 (2017 - 2018): Diploma in Computer Application (DCA) &mdash; Pearl Computer Institution (C-DIT)</div>
-            <div>&bull; PHASE 05 (2017 - 2019): Higher Secondary Education &mdash; P K S H S S Kanjiramkulam</div>
-          </div>
-        );
-      }
-
-      if (/\b(bio|about|summary|intro|background|non-it|story|experience|curiosity|future|robotics)\b/.test(cmd)) {
-        blocks.push(
-          <div key="bio" className="space-y-0.5">
-            <div className="text-[#00F5FF] font-semibold">About Pullingal Soorath:</div>
-            <div>
-              Self-learned Flutter Developer, UI/UX Designer &amp; Web Designer from Thirupuram, Trivandrum, Kerala, who transitioned from a non-IT background through Brototype&apos;s self-learning internship into production software engineering. Driven by endless curiosity across AI, robotics, and future innovations.
-            </div>
-          </div>
-        );
-      }
-
-      if (/\b(smartphone|live phone|fold|s23|gallery|rally)\b/.test(cmd)) {
-        blocks.push(
-          <div key="phone" className="space-y-0.5">
-            <div className="text-[#00F5FF] font-semibold">Interactive Live Phone Widget:</div>
-            <div>
-              Interactive Samsung Galaxy Z Fold 6 / S23 Ultra live OS simulation featuring Real-Time Chat, Interactive Project Gallery, Mini Rally Game, S-Pen toggle, and Tablet Unfold mode (click inside the phone frame to interact, click outside to scroll the page).
-            </div>
-          </div>
-        );
-      }
-
-      output =
-        blocks.length > 0 ? (
-          <div className="space-y-2 text-slate-300">{blocks}</div>
-        ) : (
-          renderFullProfileSummary(age)
-        );
+      const matched = matchTerminalEntry(cmd);
+      output = matched ? (
+        <div>{matched.response(age)}</div>
+      ) : (
+        <div className="text-rose-400">
+          Command not recognized: &apos;{rawCmd}&apos;. Type &apos;help&apos; to see available commands.
+        </div>
+      );
     }
 
     setTerminalHistory((prev) => [...prev, { cmd: rawCmd, res: output }]);
@@ -532,6 +761,12 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onOpenCVModal })
               onClickCapture={() => {
                 if (!isTerminalSelected) setIsTerminalSelected(true);
               }}
+              onClick={(e) => {
+                const target = e.target as HTMLElement | null;
+                if (target?.closest('button, a')) return;
+                if (window.getSelection()?.toString()) return;
+                cliInputRef.current?.focus({ preventScroll: true });
+              }}
               onWheel={(e) => {
                 if (isTerminalSelected) {
                   e.stopPropagation();
@@ -566,11 +801,11 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onOpenCVModal })
                   <span className="w-3 h-3 rounded-full bg-amber-500/80" />
                   <span className="w-3 h-3 rounded-full bg-emerald-500/80" />
                   <span className="text-sm font-mono text-slate-300 ml-2">
-                    ps-interactive-shell // zsh
+                    optimuz-assistant // zsh
                   </span>
                 </div>
                 <button
-                  onClick={() => setTerminalHistory([])}
+                  onClick={resetTerminalSession}
                   className="text-sm font-mono text-slate-400 hover:text-white flex items-center gap-1.5"
                   title="Clear Console"
                 >
@@ -582,7 +817,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onOpenCVModal })
               {/* Terminal Scroll Output */}
               <div
                 ref={terminalContainerRef}
-                className={`flex-1 p-5 font-mono text-sm leading-relaxed space-y-4 ${
+                className={`flex-1 p-5 font-mono text-sm leading-relaxed space-y-4 cursor-text ${
                   isTerminalSelected
                     ? 'overflow-y-auto overscroll-contain'
                     : 'overflow-y-hidden'
@@ -591,7 +826,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onOpenCVModal })
                 {terminalHistory.map((item, idx) => (
                   <div key={idx} className="space-y-1.5">
                     <div className="flex items-center gap-2 text-[#00F5FF]">
-                      <span className="text-slate-400">guest@soorath-os:~$</span>
+                      <span className="text-slate-400">guest@optimuz:~$</span>
                       <span className="font-bold">{item.cmd}</span>
                     </div>
                     <div className="pl-4">{item.res}</div>
@@ -606,15 +841,26 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onOpenCVModal })
               >
                 <span className="text-sm font-mono text-emerald-400 pl-2">❯</span>
                 <input
+                  ref={cliInputRef}
                   type="text"
                   value={cliInput}
+                  disabled={isMutedCooldown}
                   onChange={(e) => setCliInput(e.target.value)}
-                  placeholder="Type a command (try 'help' or 'sudo hire')..."
-                  className="flex-1 bg-transparent text-sm font-mono text-white placeholder-slate-500 focus:outline-none"
+                  enterKeyHint="send"
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  placeholder={
+                    isMutedCooldown
+                      ? "OPTIMUZ paused for 5s — cool down, then type 'clear'..."
+                      : "Type a command (try 'help' or 'sudo hire')..."
+                  }
+                  className="flex-1 bg-transparent text-base sm:text-sm font-mono text-white placeholder-slate-500 focus:outline-none disabled:opacity-50"
                 />
                 <button
                   type="submit"
-                  className="px-3.5 py-2 rounded-lg bg-[#00F5FF]/10 text-[#00F5FF] border border-[#00F5FF]/30 hover:bg-[#00F5FF]/20 text-sm font-mono font-semibold flex items-center gap-1.5"
+                  disabled={isMutedCooldown}
+                  className="px-3.5 py-2 rounded-lg bg-[#00F5FF]/10 text-[#00F5FF] border border-[#00F5FF]/30 hover:bg-[#00F5FF]/20 text-sm font-mono font-semibold flex items-center gap-1.5 disabled:opacity-50"
                 >
                   <span>EXEC</span>
                   <CornerDownLeft className="w-3.5 h-3.5" />
@@ -631,7 +877,9 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onOpenCVModal })
                   key={cmd}
                   onClick={() => {
                     setCliInput(cmd);
+                    setIsTerminalSelected(true);
                     sound.playHover();
+                    cliInputRef.current?.focus({ preventScroll: true });
                   }}
                   className="text-sm font-mono px-3 py-1.5 rounded-lg bg-white/5 hover:bg-[#00F5FF]/10 hover:text-[#00F5FF] text-slate-200 border border-white/10 transition-all"
                 >

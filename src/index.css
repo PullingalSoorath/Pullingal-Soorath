@@ -20,6 +20,7 @@
     font-family: var(--font-sans);
     font-size: 14.5px;
     overflow-x: clip;
+    overscroll-behavior-y: none;
   }
 
   /* Match 80% browser zoom proportions uniformly at 100% zoom on desktop */
@@ -32,6 +33,7 @@
   body {
     font-size: 1rem;
     line-height: 1.65;
+    overscroll-behavior-y: none;
   }
 
   /* Hide scrollbars cleanly for horizontally scrollable mobile pill bars */

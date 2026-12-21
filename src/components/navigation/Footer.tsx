@@ -7,7 +7,7 @@ import {
   MapPin,
   Cpu,
 } from 'lucide-react';
-import { GithubIcon, LinkedinIcon } from '../icons/SocialIcons';
+import { GithubIcon, LinkedinIcon, InstagramIcon } from '../icons/SocialIcons';
 
 interface FooterProps {
   onNavigate: (sectionId: string) => void;
@@ -123,6 +123,16 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                 title="LinkedIn Profile"
               >
                 <LinkedinIcon className="w-5 h-5" />
+              </a>
+              <a
+                href="https://www.instagram.com/pullingal_soorath/"
+                target="_blank"
+                rel="noreferrer"
+                onMouseEnter={() => sound.playHover()}
+                className="p-2.5 rounded-xl glass-panel border border-white/10 hover:border-[#EC4899]/50 text-slate-200 hover:text-[#EC4899] transition-all"
+                title="Instagram Profile"
+              >
+                <InstagramIcon className="w-5 h-5" />
               </a>
             </div>
           </div>

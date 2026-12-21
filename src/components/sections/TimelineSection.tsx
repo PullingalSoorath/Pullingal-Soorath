@@ -188,7 +188,7 @@ export const TimelineSection: React.FC = () => {
             {(() => {
               const active = milestones.find((m) => m.id === selectedId) || milestones[0];
               return (
-                <div className="glass-panel p-6 sm:p-10 rounded-3xl border border-white/10 relative overflow-hidden animate-fadeIn">
+                <div className="rotating-blue-active glass-panel p-6 sm:p-10 rounded-3xl border border-white/10 relative overflow-hidden animate-fadeIn">
                   {/* Glowing header banner */}
                   <div
                     className="absolute top-0 left-0 right-0 h-1"

@@ -54,7 +54,6 @@ const CHAPTERS: Chapter[] = [
       'Self-taught software engineer crafting high-performance Flutter apps, reactive architectures, and cinematic digital experiences.',
     tags: ['Thirupuram, Kerala', 'Flutter & Dart', 'Available for Roles'],
     icon: Sparkles,
-    showPrimaryCTAs: true,
   },
   {
     id: 'engineering',
@@ -402,11 +401,11 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenCVModal, onNavig
     <section
       id="hero"
       ref={sectionRef}
-      className="relative w-full bg-[#05060A]"
+      className="relative w-full bg-[#05060A] overscroll-y-none"
       style={{ height: `${SCROLL_HEIGHT_VH}vh` }}
     >
-      {/* Sticky Full-Viewport Stage */}
-      <div className="sticky top-0 h-screen w-full overflow-hidden bg-[#05060A]">
+      {/* Sticky Full-Viewport Stage (100dvh prevents mobile/WebView toolbar clipping & flicker) */}
+      <div className="sticky top-0 h-[100dvh] w-full overflow-hidden bg-[#05060A] overscroll-y-none">
         {/* Instant CSS fallback frame while canvas initializes */}
         <img
           src={getFrameSrc(0)}
@@ -475,16 +474,20 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenCVModal, onNavig
               return (
                 <div
                   key={chapter.id}
-                  className={`absolute inset-0 flex flex-col justify-center items-start ${
-                    isFirst ? 'md:justify-end md:items-center md:pb-10 lg:pb-2' : ''
+                  className={`absolute inset-0 flex flex-col ${
+                    isFirst
+                      ? 'justify-end items-center pb-2 md:pb-10 lg:pb-2'
+                      : isLast
+                      ? 'justify-end items-center pb-14 min-[600px]:pb-0 min-[600px]:justify-center min-[600px]:items-start'
+                      : 'justify-end items-center pb-2 min-[600px]:pb-0 min-[600px]:justify-center min-[600px]:items-start'
                   }`}
                   style={{ pointerEvents: isInteractive ? 'auto' : 'none' }}
                 >
                   <div
-                    className={`w-full flex flex-col items-start will-change-transform ${
+                    className={`w-full flex flex-col will-change-transform ${
                       isFirst
-                        ? 'max-w-xl md:max-w-5xl md:items-center md:text-center'
-                        : 'max-w-xl xl:max-w-2xl pr-0 lg:pr-8'
+                        ? 'max-w-xl md:max-w-5xl items-center text-center'
+                        : 'max-w-md min-[600px]:max-w-xl xl:max-w-2xl pr-0 lg:pr-8 items-center text-center min-[600px]:items-start min-[600px]:text-left'
                     }`}
                     style={{
                       opacity,
@@ -530,17 +533,19 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenCVModal, onNavig
 
                     {/* Narrative Subtitle */}
                     <p
-                      className={`text-xs sm:text-sm lg:text-[0.95rem] xl:text-base text-slate-200/95 font-space leading-relaxed mb-3.5 sm:mb-4 drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)] ${
-                        isFirst ? 'max-w-lg md:max-w-xl md:mx-auto' : 'max-w-lg'
+                      className={`text-xs sm:text-sm lg:text-[0.95rem] xl:text-base text-slate-200/95 font-space leading-relaxed drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)] ${
+                        isFirst
+                          ? 'max-w-md sm:max-w-lg md:max-w-xl mx-auto mb-1 min-[600px]:mb-3.5 sm:mb-4'
+                          : 'max-w-md min-[600px]:max-w-lg mx-auto min-[600px]:mx-0 mb-1 min-[600px]:mb-3.5 sm:mb-4'
                       }`}
                     >
                       {chapter.subtitle}
                     </p>
 
-                    {/* Feature Tags */}
+                    {/* Feature Tags (hidden below 600px viewport width) */}
                     <div
-                      className={`flex flex-wrap items-center gap-1.5 sm:gap-2 mb-4 sm:mb-5 ${
-                        isFirst ? 'md:justify-center md:mb-1' : ''
+                      className={`hidden min-[600px]:flex flex-wrap items-center gap-1.5 sm:gap-2 ${
+                        isFirst ? 'justify-center mb-1' : 'mb-4 sm:mb-5'
                       }`}
                     >
                       {chapter.tags.map((tag) => (
@@ -554,13 +559,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenCVModal, onNavig
                       ))}
                     </div>
 
-                    {/* Primary Action Buttons (Hidden on Desktop/Tablet for Intro Slide) */}
+                    {/* Primary Action Buttons (Final Chapter Only, hidden below 600px width) */}
                     {chapter.showPrimaryCTAs && (
-                      <div
-                        className={`flex flex-col sm:flex-row w-full sm:w-auto items-stretch sm:items-center gap-3 sm:gap-4 ${
-                          isFirst ? 'md:hidden' : ''
-                        }`}
-                      >
+                      <div className="hidden min-[600px]:flex flex-col sm:flex-row w-full sm:w-auto items-stretch sm:items-center gap-3 sm:gap-4">
                         <button
                           onClick={() => {
                             sound.playClick();

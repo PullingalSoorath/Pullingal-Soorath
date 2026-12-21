@@ -28,7 +28,6 @@ import {
   Bluetooth,
   Menu as MenuIcon,
   Image as ImageIcon,
-  RotateCw,
   Fingerprint,
   PenTool,
   X,
@@ -66,13 +65,11 @@ const HOME_APPS = [
 interface SmartPhoneViewProps {
   onOpenCVModal?: () => void;
   initialApp?: string | null;
-  onSwitchTo3D?: () => void;
 }
 
 export const SmartPhoneView: React.FC<SmartPhoneViewProps> = ({
   onOpenCVModal,
   initialApp = null,
-  onSwitchTo3D,
 }) => {
   // Screen state machine: 'off' | 'aod' | 'lock' | 'home'
   const [screenState, setScreenState] = useState<'off' | 'aod' | 'lock' | 'home'>('home');
@@ -482,38 +479,38 @@ export const SmartPhoneView: React.FC<SmartPhoneViewProps> = ({
       }`}
     >
       {/* FLOATING ACCESSIBLE HUD TOGGLE: FOLD / UNFOLD DEVICE (Hidden on very small phones < 640px) */}
-      <div className="hidden sm:flex z-50 mb-2 sm:mb-3 items-center justify-center animate-fluid-scale shrink-0">
+      <div className="hidden sm:flex z-50 mb-3 sm:mb-4 items-center justify-center animate-fluid-scale shrink-0">
         <button
           onClick={toggleFold}
-          className="group relative flex items-center gap-3 px-4 sm:px-5 py-2 sm:py-2.5 rounded-2xl glass-panel border border-[#00F5FF]/50 bg-[#060a14]/90 hover:bg-[#00F5FF]/20 hover:border-[#00F5FF] shadow-[0_0_25px_rgba(0,245,255,0.25)] hover:shadow-[0_0_35px_rgba(0,245,255,0.45)] transition-all duration-300 active:scale-95 cursor-pointer font-mono"
+          className="rotating-blue-active group relative flex items-center gap-3.5 px-5 sm:px-6 py-2.5 sm:py-3 rounded-2xl glass-panel border border-[#00F5FF]/60 bg-[#060a14]/95 hover:bg-[#00F5FF]/20 hover:border-[#00F5FF] shadow-[0_0_28px_rgba(0,245,255,0.3)] hover:shadow-[0_0_40px_rgba(0,245,255,0.5)] transition-all duration-300 hover:scale-[1.03] active:scale-95 cursor-pointer font-mono"
           title="Fold / Unfold Device (Samsung Galaxy Z Fold 6 Mechanical Kinematics)"
           aria-label="Fold or Unfold Device"
         >
-          <div className="relative flex items-center justify-center w-6 h-6 sm:w-7 sm:h-7 rounded-xl bg-[#00F5FF]/20 border border-[#00F5FF]/60 text-[#00F5FF] group-hover:scale-110 transition-transform">
+          <div className="relative flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#00F5FF]/20 border border-[#00F5FF]/60 text-[#00F5FF] group-hover:scale-110 transition-transform">
             {isLandscape ? (
-              <Smartphone className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#00F5FF]" />
+              <Smartphone className="w-4 h-4 sm:w-5 sm:h-5 text-[#00F5FF]" />
             ) : (
-              <Tablet className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#00F5FF]" />
+              <Tablet className="w-4 h-4 sm:w-5 sm:h-5 text-[#00F5FF]" />
             )}
           </div>
 
           <div className="flex flex-col items-start text-left">
             <div className="flex items-center gap-2">
-              <span className="text-xs font-bold tracking-wider text-white group-hover:text-[#00F5FF] transition-colors">
-                Fold / Unfold Device
+              <span className="text-sm font-bold tracking-wider text-white group-hover:text-[#00F5FF] transition-colors">
+                {isLandscape ? 'Phone Mode' : 'Fold / Unfold Tablet Mode'}
               </span>
-              <span className="text-[9px] px-2 py-0.5 rounded-full font-bold bg-[#00F5FF]/20 text-[#00F5FF] border border-[#00F5FF]/40">
+              <span className="text-[10px] px-2.5 py-0.5 rounded-full font-bold bg-[#00F5FF]/20 text-[#00F5FF] border border-[#00F5FF]/40">
                 {isLandscape ? 'UNFOLDED' : 'FOLDED'}
               </span>
             </div>
-            <span className="text-[10px] text-slate-400">
-              {isLandscape ? 'Inner 7.6" Display • Click to Fold' : 'Cover Display • Click to Unfold'}
+            <span className="text-[11px] text-slate-300">
+              {isLandscape ? 'Inner 7.6" Display • Click to Fold' : 'Cover Display • Click to Unfold 7.6" Tablet'}
             </span>
           </div>
 
-          <div className="hidden sm:flex items-center gap-1.5 pl-3 border-l border-white/10 text-[10px] text-slate-400 font-mono">
+          <div className="hidden md:flex items-center gap-1.5 pl-3 border-l border-white/10 text-[11px] text-slate-300 font-mono">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span>2000ms Fluid Spring</span>
+            <span>2000ms Spring</span>
           </div>
         </button>
       </div>
@@ -1500,32 +1497,13 @@ export const SmartPhoneView: React.FC<SmartPhoneViewProps> = ({
 
       {/* Dedicated Tools Dock for Smart Phone: Stacked 2-Column Grid Below on Mobile, Right Dock on Tablet/Desktop */}
       {!isLandscape && (
-        <div className="grid grid-cols-2 md:flex md:flex-col gap-2.5 z-30 font-mono text-xs w-full max-w-[350px] md:w-[190px] shrink-0 md:pt-6 transition-all duration-[2000ms] ease-[cubic-bezier(0.25,1,0.35,1)] animate-fluid-scale">
+        <div className="grid grid-cols-2 md:flex md:flex-col gap-2.5 z-30 font-mono text-xs w-full max-w-[350px] md:w-[215px] shrink-0 md:pt-6 transition-all duration-[2000ms] ease-[cubic-bezier(0.25,1,0.35,1)] animate-fluid-scale">
           <div className="col-span-2 text-[10px] font-mono font-bold text-slate-400 uppercase tracking-widest px-1 flex items-center gap-1.5">
             <Sliders className="w-3 h-3 text-[#00F5FF]" />
             <span>STUDIO TOOLS</span>
           </div>
 
-          {/* Switch to 3D Orbit */}
-          {onSwitchTo3D && (
-            <button
-              type="button"
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                sound.playClick();
-                onSwitchTo3D();
-              }}
-              onMouseEnter={() => sound.playHover()}
-              className="rotating-blue-hover glass-panel min-h-[42px] px-3 py-2.5 rounded-2xl text-xs font-mono font-bold tracking-wider text-[#00F5FF] bg-[#050811]/90 border border-[#00F5FF]/50 hover:bg-[#00F5FF]/20 hover:border-[#00F5FF] hover:shadow-[0_0_20px_rgba(0,245,255,0.4)] transition-all flex items-center justify-center md:justify-start gap-2 shadow-md backdrop-blur-xl w-full cursor-pointer"
-              title="Return to 3D Orbit Monolith"
-            >
-              <RotateCw className="w-3.5 h-3.5 text-[#00F5FF] shrink-0" />
-              <span className="whitespace-nowrap">SWITCH TO 3D</span>
-            </button>
-          )}
-
-          {/* Tablet Mode (Hidden on very small screens < 640px) */}
+          {/* Primary Featured Control: Unfold to Tablet Mode (High Visibility) */}
           <button
             type="button"
             onClick={(e) => {
@@ -1534,11 +1512,20 @@ export const SmartPhoneView: React.FC<SmartPhoneViewProps> = ({
               toggleFold();
             }}
             onMouseEnter={() => sound.playHover()}
-            className="rotating-blue-hover hidden sm:flex glass-panel min-h-[42px] px-3 py-2.5 rounded-2xl border border-white/10 hover:border-[#00F5FF]/50 hover:bg-[#00F5FF]/10 text-slate-300 hover:text-white transition-all items-center justify-center md:justify-start gap-2 shadow-md backdrop-blur-md w-full text-xs cursor-pointer"
-            title="Unfold to Tablet View"
+            className="rotating-blue-active hidden sm:flex col-span-2 group glass-panel min-h-[60px] px-4 py-3.5 rounded-2xl border border-[#00F5FF]/70 bg-gradient-to-r from-[#00F5FF]/20 via-[#3D5AFE]/20 to-[#7C4DFF]/20 hover:from-[#00F5FF]/35 hover:to-[#7C4DFF]/35 text-white shadow-[0_0_26px_rgba(0,245,255,0.32)] hover:shadow-[0_0_38px_rgba(0,245,255,0.55)] transition-all duration-300 hover:scale-[1.03] active:scale-95 items-center justify-start gap-3 backdrop-blur-xl w-full cursor-pointer"
+            title="Unfold to 7.6-inch Tablet View"
           >
-            <Tablet className="w-3.5 h-3.5 text-[#00F5FF] shrink-0" />
-            <span className="whitespace-nowrap">Tablet Mode</span>
+            <div className="w-9 h-9 rounded-xl bg-[#00F5FF]/20 border border-[#00F5FF]/60 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
+              <Tablet className="w-5 h-5 text-[#00F5FF]" />
+            </div>
+            <div className="flex flex-col items-start text-left min-w-0">
+              <span className="text-sm font-orbitron font-bold tracking-wide text-white group-hover:text-[#00F5FF] transition-colors whitespace-nowrap">
+                TABLET MODE
+              </span>
+              <span className="text-[11px] font-mono text-[#00F5FF] whitespace-nowrap">
+                Unfold 7.6&quot; Display &rarr;
+              </span>
+            </div>
           </button>
 
           {/* Eject / Insert S-Pen Stylus */}
@@ -1613,26 +1600,6 @@ export const SmartPhoneView: React.FC<SmartPhoneViewProps> = ({
             <span className="whitespace-nowrap">SWITCH TO PHONE</span>
           </button>
 
-          {/* Switch to 3D Orbit */}
-          {onSwitchTo3D && (
-            <button
-              type="button"
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                sound.playClick();
-                setIsLandscape(false);
-                onSwitchTo3D();
-              }}
-              onMouseEnter={() => sound.playHover()}
-              className="rotating-blue-hover glass-panel px-3.5 py-2.5 rounded-2xl text-xs font-mono font-bold tracking-wider text-slate-200 bg-[#050811]/90 border border-white/15 hover:border-[#00F5FF]/60 hover:text-[#00F5FF] transition-all flex items-center gap-2 shadow-md backdrop-blur-xl w-auto xl:w-full justify-center active:scale-95 cursor-pointer"
-              title="Return to 3D Orbit Monolith"
-            >
-              <RotateCw className="w-3.5 h-3.5 text-[#00F5FF]" />
-              <span className="whitespace-nowrap">SWITCH TO 3D</span>
-            </button>
-          )}
-
           {/* Eject / Insert S-Pen Stylus */}
           <button
             type="button"
@@ -1679,16 +1646,6 @@ export const SmartPhoneView: React.FC<SmartPhoneViewProps> = ({
         </div>
       )}
     </div>
-
-      {/* Subtle Focus-Mode Status Pill */}
-      <div className="mt-3 min-h-[28px] flex items-center justify-center">
-        {isPhoneSelected && (
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#070b14]/90 border border-[#00F5FF]/45 shadow-[0_0_16px_rgba(0,245,255,0.22)] text-xs font-mono text-[#00F5FF] animate-fadeIn">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#00F5FF] animate-pulse" />
-            <span>Phone Active &bull; Click outside to scroll page</span>
-          </div>
-        )}
-      </div>
     </div>
   );
 };

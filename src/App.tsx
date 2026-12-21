@@ -97,6 +97,22 @@ export function App() {
     });
     lenisRef.current = lenis;
 
+    const heroEl = document.getElementById('hero');
+    const getHeroEnd = () => {
+      if (!heroEl) return 0;
+      return heroEl.offsetTop + Math.max(0, heroEl.offsetHeight - window.innerHeight);
+    };
+
+    const setPromptIfChanged = (visible: boolean, scrollStep: 0 | 1) => {
+      setHeroPromptState((prev) =>
+        prev.visible === visible && prev.scrollStep === scrollStep
+          ? prev
+          : { visible, scrollStep }
+      );
+    };
+
+    let lastTouchY: number | null = null;
+
     // Only enforces the mandatory "Click here to know more about Me" exit at the end of Hero;
     // once past Hero, Lenis scrolls continuously across all post-Hero pages with zero locks.
     const handleWheel = (e: WheelEvent) => {
@@ -107,20 +123,19 @@ export function App() {
       const hs = heroStateRef.current;
       if (hs.unlocked) return;
 
-      const heroEl = document.getElementById('hero');
-      if (!heroEl) return;
-      const heroEnd = heroEl.offsetTop + Math.max(0, heroEl.offsetHeight - window.innerHeight);
-      const currentY = lenis.scroll ?? window.scrollY;
+      const heroEnd = getHeroEnd();
+      const currentY = Math.max(window.scrollY, lenis.scroll ?? 0);
 
       if (currentY < heroEnd - 100) {
         hs.settledAt = null;
-        setHeroPromptState((prev) => (prev.visible ? { visible: false, scrollStep: 0 } : prev));
+        setPromptIfChanged(false, 0);
         return;
       }
 
+      // Allow scrolling UP freely at any time to rewind Hero frames
       if (e.deltaY < 0) {
-        if (currentY <= heroEnd + 40) {
-          setHeroPromptState((prev) => (prev.visible ? { visible: false, scrollStep: 0 } : prev));
+        if (currentY < heroEnd - 90) {
+          setPromptIfChanged(false, 0);
         }
         return;
       }
@@ -132,43 +147,111 @@ export function App() {
         if (hs.settledAt === null) {
           hs.settledAt = performance.now();
           lenis.scrollTo(heroEnd, { immediate: true });
-          setHeroPromptState({ visible: true, scrollStep: 0 });
+          setPromptIfChanged(true, 0);
         } else {
-          if (currentY > heroEnd + 2) {
+          if (currentY > heroEnd + 1) {
             lenis.scrollTo(heroEnd, { immediate: true });
           }
-          setHeroPromptState({ visible: true, scrollStep: 1 });
+          setPromptIfChanged(true, 1);
         }
       }
     };
 
-    const unsubscribeScroll = lenis.on('scroll', ({ scroll }) => {
-      const heroEl = document.getElementById('hero');
-      if (!heroEl) return;
-      const heroEnd = heroEl.offsetTop + Math.max(0, heroEl.offsetHeight - window.innerHeight);
+    // Mobile Touch Gate at Hero frame 240/240: blocks downward swipe past heroEnd while allowing upward rewind
+    const handleTouchStart = (e: TouchEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target && target.closest('[data-lenis-prevent], [data-hero-enter-btn]')) {
+        lastTouchY = null;
+        return;
+      }
+      lastTouchY = e.touches[0]?.clientY ?? null;
+    };
+
+    const handleTouchMove = (e: TouchEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target && target.closest('[data-lenis-prevent], [data-hero-enter-btn]')) return;
+
+      const currentTouchY = e.touches[0]?.clientY;
+      if (currentTouchY === undefined) return;
+      if (lastTouchY === null) {
+        lastTouchY = currentTouchY;
+        return;
+      }
+
+      const deltaY = lastTouchY - currentTouchY; // > 0 means swiping up to scroll DOWN
+      lastTouchY = currentTouchY;
+
+      const hs = heroStateRef.current;
+      if (hs.unlocked) return;
+
+      const heroEnd = getHeroEnd();
+      const currentY = Math.max(window.scrollY, lenis.scroll ?? 0);
+
+      // Upward rewind swipe (finger moving down) is always unlocked
+      if (deltaY < -2) {
+        if (currentY < heroEnd - 90) {
+          hs.settledAt = null;
+          setPromptIfChanged(false, 0);
+        }
+        return;
+      }
+
+      // Lock downward overscroll once user reaches frame 240/240
+      if (deltaY > 0 && currentY >= heroEnd - 24) {
+        e.preventDefault();
+        e.stopPropagation();
+
+        if (hs.settledAt === null) {
+          hs.settledAt = performance.now();
+          setPromptIfChanged(true, 0);
+        } else if (deltaY > 4) {
+          setPromptIfChanged(true, 1);
+        }
+
+        if (window.scrollY > heroEnd + 1) {
+          window.scrollTo(0, heroEnd);
+          lenis.scrollTo(heroEnd, { immediate: true });
+        }
+      }
+    };
+
+    const clampHeroBoundary = (scrollPos: number) => {
+      const heroEnd = getHeroEnd();
       const hs = heroStateRef.current;
 
-      if (scroll < heroEnd - 120) {
+      if (scrollPos < heroEnd - 100) {
         hs.unlocked = false;
         hs.settledAt = null;
-        setHeroPromptState((prev) => (prev.visible ? { visible: false, scrollStep: 0 } : prev));
+        setPromptIfChanged(false, 0);
         return;
       }
 
       if (hs.unlocked) return;
 
-      if (scroll >= heroEnd - 10) {
+      if (scrollPos >= heroEnd - 10) {
         if (hs.settledAt === null) {
           hs.settledAt = performance.now();
-          setHeroPromptState({ visible: true, scrollStep: 0 });
+          setPromptIfChanged(true, 0);
         }
-        if (scroll > heroEnd + 2) {
+        if (scrollPos > heroEnd + 1) {
+          window.scrollTo(0, heroEnd);
           lenis.scrollTo(heroEnd, { immediate: true });
         }
       }
+    };
+
+    const unsubscribeScroll = lenis.on('scroll', ({ scroll }) => {
+      clampHeroBoundary(scroll);
     });
 
+    const handleNativeScroll = () => {
+      clampHeroBoundary(window.scrollY);
+    };
+
     window.addEventListener('wheel', handleWheel, { passive: false, capture: true });
+    window.addEventListener('touchstart', handleTouchStart, { passive: true, capture: true });
+    window.addEventListener('touchmove', handleTouchMove, { passive: false, capture: true });
+    window.addEventListener('scroll', handleNativeScroll, { passive: true });
 
     let rafId = 0;
     const raf = (time: number) => {
@@ -180,6 +263,9 @@ export function App() {
     return () => {
       unsubscribeScroll();
       window.removeEventListener('wheel', handleWheel, { capture: true });
+      window.removeEventListener('touchstart', handleTouchStart, { capture: true });
+      window.removeEventListener('touchmove', handleTouchMove, { capture: true });
+      window.removeEventListener('scroll', handleNativeScroll);
       window.cancelAnimationFrame(rafId);
       lenis.destroy();
       lenisRef.current = null;
@@ -240,42 +326,47 @@ export function App() {
       />
 
       {/* Mandatory "Click here to know more about Me" Button when Hero frames complete */}
-      {heroPromptState.visible && (
-        <div className="fixed bottom-14 sm:bottom-16 left-1/2 -translate-x-1/2 z-50 w-[92vw] sm:w-auto flex justify-center pointer-events-auto animate-cyber-dialog-in">
-          <button
-            type="button"
-            onClick={handleProceedFromHero}
-            className={`group max-w-full flex items-center justify-center gap-2 sm:gap-3 px-4 sm:px-6 py-3 sm:py-3.5 rounded-full backdrop-blur-2xl border transition-all duration-300 hover:scale-105 active:scale-95 cursor-pointer ${
+      <div
+        data-hero-enter-btn
+        aria-hidden={!heroPromptState.visible}
+        className={`fixed bottom-[calc(3.75rem+env(safe-area-inset-bottom))] sm:bottom-16 left-1/2 -translate-x-1/2 z-50 w-[92vw] sm:w-auto flex justify-center transition-opacity duration-300 will-change-[opacity] ${
+          heroPromptState.visible ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+        }`}
+      >
+        <button
+          type="button"
+          tabIndex={heroPromptState.visible ? 0 : -1}
+          onClick={handleProceedFromHero}
+          className={`group max-w-full flex items-center justify-center gap-2 sm:gap-3 px-4 sm:px-6 py-3 sm:py-3.5 rounded-full backdrop-blur-2xl border transition-colors duration-300 active:scale-95 cursor-pointer ${
+            heroPromptState.scrollStep === 1
+              ? 'bg-gradient-to-r from-[#00F5FF] via-[#3D5AFE] to-[#7C4DFF] text-black border-[#00F5FF] shadow-[0_0_38px_rgba(0,245,255,0.65)]'
+              : 'bg-[#070a12]/90 text-white border-[#00F5FF]/55 hover:border-[#00F5FF] shadow-[0_0_28px_rgba(0,245,255,0.3)]'
+          }`}
+        >
+          <Sparkles
+            className={`w-4 h-4 shrink-0 ${
+              heroPromptState.scrollStep === 1 ? 'text-black' : 'text-[#00F5FF]'
+            }`}
+          />
+          <span className="font-orbitron font-bold text-xs sm:text-sm tracking-wide truncate">
+            Click here to know more about Me
+          </span>
+          <span
+            className={`hidden sm:inline-block text-xs font-mono px-2.5 py-0.5 rounded-full whitespace-nowrap shrink-0 ${
               heroPromptState.scrollStep === 1
-                ? 'bg-gradient-to-r from-[#00F5FF] via-[#3D5AFE] to-[#7C4DFF] text-black border-[#00F5FF] shadow-[0_0_38px_rgba(0,245,255,0.65)]'
-                : 'bg-[#070a12]/90 text-white border-[#00F5FF]/55 hover:border-[#00F5FF] shadow-[0_0_28px_rgba(0,245,255,0.3)]'
+                ? 'bg-black/15 text-black font-bold'
+                : 'bg-[#00F5FF]/15 text-[#00F5FF]'
             }`}
           >
-            <Sparkles
-              className={`w-4 h-4 shrink-0 ${
-                heroPromptState.scrollStep === 1 ? 'text-black animate-spin' : 'text-[#00F5FF]'
-              }`}
-            />
-            <span className="font-orbitron font-bold text-xs sm:text-sm tracking-wide truncate">
-              Click here to know more about Me
-            </span>
-            <span
-              className={`hidden sm:inline-block text-xs font-mono px-2.5 py-0.5 rounded-full whitespace-nowrap shrink-0 ${
-                heroPromptState.scrollStep === 1
-                  ? 'bg-black/15 text-black font-bold'
-                  : 'bg-[#00F5FF]/15 text-[#00F5FF]'
-              }`}
-            >
-              CLICK TO ENTER
-            </span>
-            <ArrowDown
-              className={`w-4 h-4 shrink-0 animate-bounce ${
-                heroPromptState.scrollStep === 1 ? 'text-black' : 'text-[#00F5FF]'
-              }`}
-            />
-          </button>
-        </div>
-      )}
+            CLICK TO ENTER
+          </span>
+          <ArrowDown
+            className={`w-4 h-4 shrink-0 ${
+              heroPromptState.scrollStep === 1 ? 'text-black' : 'text-[#00F5FF]'
+            }`}
+          />
+        </button>
+      </div>
     </div>
   );
 }

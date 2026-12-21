@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { sound } from '../audio/audioEngine';
 import { NeonPortrait } from '../profile/NeonPortrait';
-import { GithubIcon, LinkedinIcon } from '../icons/SocialIcons';
+import { GithubIcon, LinkedinIcon, InstagramIcon } from '../icons/SocialIcons';
 import {
   MapPin,
   Mail,
@@ -98,7 +98,7 @@ export const AboutSection: React.FC = () => {
           {/* Right Column: Card with Pullingal Soorath Details & Logo */}
           <div className="lg:col-span-7 flex">
             {/* Bio Card with Personal Logo */}
-            <div className="rotating-blue-hover glass-panel w-full h-full p-6 sm:p-8 lg:p-10 rounded-3xl border border-white/10 relative overflow-hidden flex flex-col justify-center gap-6">
+            <div className="rotating-blue-active glass-panel w-full h-full p-6 sm:p-8 lg:p-10 rounded-3xl border border-white/10 relative overflow-hidden flex flex-col justify-center gap-6">
               <div className="absolute top-0 right-0 w-48 h-48 bg-[#00F5FF]/10 rounded-full blur-3xl pointer-events-none" />
 
               <div>
@@ -230,6 +230,24 @@ export const AboutSection: React.FC = () => {
                     className="flex items-center gap-1.5 text-[#00F5FF] hover:underline break-all sm:break-normal"
                   >
                     <span>linkedin.com/in/pullingal-soorath</span>
+                    <ArrowUpRight className="w-4 h-4 opacity-80 shrink-0" />
+                  </a>
+                </div>
+
+                {/* 9. Instagram */}
+                <div className="flex flex-wrap items-center justify-between gap-2 text-slate-200">
+                  <span className="flex items-center gap-2 text-slate-400">
+                    <InstagramIcon className="w-4 h-4 text-[#EC4899]" />
+                    <span>Instagram:</span>
+                  </span>
+                  <a
+                    href="https://www.instagram.com/pullingal_soorath/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onMouseEnter={() => sound.playHover()}
+                    className="flex items-center gap-1.5 text-[#00F5FF] hover:underline break-all sm:break-normal"
+                  >
+                    <span>instagram.com/pullingal_soorath</span>
                     <ArrowUpRight className="w-4 h-4 opacity-80 shrink-0" />
                   </a>
                 </div>

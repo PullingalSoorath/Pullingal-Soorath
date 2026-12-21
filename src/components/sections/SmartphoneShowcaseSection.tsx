@@ -1,5 +1,5 @@
 import React from 'react';
-import { HeroViewport3D } from '../3d/HeroViewport3D';
+import { SmartPhoneView } from '../phone/SamsungS23UltraOneUI';
 import { sound } from '../audio/audioEngine';
 import {
   Smartphone,
@@ -70,14 +70,14 @@ export const SmartphoneShowcaseSection: React.FC<SmartphoneShowcaseSectionProps>
 
               <h2 className="text-3xl sm:text-5xl xl:text-6xl font-extrabold font-orbitron text-white tracking-tight leading-[1.06] mb-4">
                 EXPERIENCE MY{' '}
-                <span className="text-[#00F5FF] text-glow-cyan">LIVE PHONE</span>
+                <span className="text-[#00F5FF] text-glow-cyan">FOLDABLE PHONE</span>
               </h2>
             </div>
 
             <p className="text-base sm:text-lg font-space text-slate-300 leading-relaxed mb-8 max-w-xl">
-              Try out a fully interactive smartphone simulation running right in your browser.
-              Tap apps, chat in real time, play the rally game, inspect projects, or toggle into
-              the 3D WebGL orbit view.
+              Try out a fully interactive foldable phone simulation running right in your browser.
+              Tap apps, chat in real time, unfold into tablet view, inspect projects, or play the
+              built-in rally game.
             </p>
 
             {/* 2x2 Feature Grid */}
@@ -135,9 +135,11 @@ export const SmartphoneShowcaseSection: React.FC<SmartphoneShowcaseSectionProps>
             </div>
           </div>
 
-          {/* Right Column: Interactive Smartphone & 3D Orbit View */}
+          {/* Right Column: Interactive Foldable Phone OS View */}
           <div className="lg:col-span-7 xl:col-span-7 relative flex items-center justify-center">
-            <HeroViewport3D onOpenCVModal={onOpenCVModal} />
+            <div className="smartphone-native-scale relative z-20 py-2 w-full flex items-center justify-center">
+              <SmartPhoneView onOpenCVModal={onOpenCVModal} />
+            </div>
           </div>
         </div>
       </div>
