@@ -1443,7 +1443,7 @@ export const SmartPhoneView: React.FC<SmartPhoneViewProps> = ({
                 {navStyle === 'buttons' ? (
                   <div
                     className={`relative z-40 flex items-center justify-between border-t border-white/5 bg-[#07090f]/95 backdrop-blur-md ${
-                      isLandscape ? 'h-6 px-12' : 'h-8 px-6'
+                      isLandscape ? 'h-7 px-12' : 'h-9 px-6'
                     }`}
                   >
                     <button
@@ -1453,28 +1453,28 @@ export const SmartPhoneView: React.FC<SmartPhoneViewProps> = ({
                         e.stopPropagation();
                         setQuickSettingsOpen(!quickSettingsOpen);
                       }}
-                      className="text-slate-400 hover:text-white p-1 active:scale-90 transition-all duration-200 cursor-pointer"
+                      className="text-white hover:text-[#00F5FF] p-1 active:scale-90 transition-all duration-200 cursor-pointer"
                       title="Recents"
                     >
-                      <MenuIcon className="w-3.5 h-3.5" />
+                      <MenuIcon className="w-5 h-5" />
                     </button>
 
                     <button
                       type="button"
                       onClick={(e) => goHome(e)}
-                      className="p-1 px-4 text-slate-300 hover:text-[#00F5FF] active:scale-95 transition-all duration-200 cursor-pointer"
+                      className="p-1 px-4 text-white hover:text-[#00F5FF] active:scale-95 transition-all duration-200 cursor-pointer"
                       title="Home"
                     >
-                      <div className="w-8 h-1 rounded-full bg-slate-400 hover:bg-[#00F5FF] hover:w-10 transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)]" />
+                      <div className="w-10 h-1.5 rounded-full bg-white hover:bg-[#00F5FF] hover:w-12 transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)]" />
                     </button>
 
                     <button
                       type="button"
                       onClick={(e) => goHome(e)}
-                      className="text-slate-400 hover:text-white p-1 active:scale-90 transition-all duration-200 cursor-pointer"
+                      className="text-white hover:text-[#00F5FF] p-1 active:scale-90 transition-all duration-200 cursor-pointer"
                       title="Back"
                     >
-                      <ChevronLeft className="w-3.5 h-3.5" />
+                      <ChevronLeft className="w-5 h-5" />
                     </button>
                   </div>
                 ) : (
