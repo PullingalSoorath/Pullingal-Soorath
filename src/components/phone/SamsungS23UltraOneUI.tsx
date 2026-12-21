@@ -166,7 +166,6 @@ export const SmartPhoneView: React.FC<SmartPhoneViewProps> = ({
 
     // Lock page scroll while tablet is open so webpage content cannot scroll behind or overlap the tablet
     document.body.style.overflow = 'hidden';
-    window.scrollTo({ top: 0, behavior: 'instant' });
 
     let touchStartY = 0;
 
@@ -192,16 +191,11 @@ export const SmartPhoneView: React.FC<SmartPhoneViewProps> = ({
       setIsLandscape(false);
       document.body.style.overflow = ''; // Unlock scroll for smooth sequential transition
 
-      // Give mechanical fold transition time to fluidly morph before scrolling down
+      // Give mechanical fold transition time to fluidly morph before advancing
       setTimeout(() => {
         setIsFoldingTransition(false);
         isAutoFoldingOnScroll.current = false;
-        const target = document.getElementById('about');
-        if (target) {
-          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        } else {
-          window.scrollBy({ top: 400, behavior: 'smooth' });
-        }
+        window.dispatchEvent(new CustomEvent('portfolio:navigate', { detail: 'skills' }));
       }, 700);
     };
 
@@ -581,7 +575,7 @@ export const SmartPhoneView: React.FC<SmartPhoneViewProps> = ({
             }}
             className={`relative select-none preserve-3d will-change-transform bg-gradient-to-b from-[#181c26] via-[#0d1017] to-[#121620] p-2.5 flex flex-col justify-between overflow-hidden ${
               isPhoneSelected
-                ? 'phone-selected-lock border-2 border-[#00F5FF] shadow-[0_0_24px_rgba(0,245,255,0.35),0_25px_80px_rgba(0,0,0,0.95)]'
+                ? 'phone-selected-lock border-2 border-[#00F5FF]/30 shadow-[0_0_26px_rgba(0,245,255,0.35),0_25px_80px_rgba(0,0,0,0.95)]'
                 : 'border-[3px] border-[#2a3040]'
             } ${isFoldingTransition ? 'animate-fold-lift' : ''} ${
               isLandscape
@@ -593,6 +587,15 @@ export const SmartPhoneView: React.FC<SmartPhoneViewProps> = ({
                 : 'rounded-[24px] shadow-[0_30px_90px_rgba(0,0,0,0.95),0_0_40px_rgba(0,245,255,0.2)]'
             }`}
           >
+            {/* Rotating Electric-Blue Selection Border */}
+            {isPhoneSelected && (
+              <div
+                aria-hidden="true"
+                className={`selected-widget-orbit pointer-events-none absolute inset-0 z-50 ${
+                  isLandscape ? 'rounded-[26px]' : 'rounded-[22px]'
+                }`}
+              />
+            )}
             {/* Armor Aluminum Spine Hinge (Prominent on Left Edge in Phone Mode) */}
             <div
               className={`absolute -left-2 top-10 bottom-10 w-2.5 rounded-l-md bg-gradient-to-r from-[#1c2230] via-[#3d475d] to-[#141924] border-l border-y border-white/20 shadow-lg pointer-events-none transition-opacity duration-[2000ms] ease-[cubic-bezier(0.32,0.72,0,1)] ${
@@ -1514,7 +1517,7 @@ export const SmartPhoneView: React.FC<SmartPhoneViewProps> = ({
                 onSwitchTo3D();
               }}
               onMouseEnter={() => sound.playHover()}
-              className="glass-panel min-h-[42px] px-3 py-2.5 rounded-2xl text-xs font-mono font-bold tracking-wider text-[#00F5FF] bg-[#050811]/90 border border-[#00F5FF]/50 hover:bg-[#00F5FF]/20 hover:border-[#00F5FF] hover:shadow-[0_0_20px_rgba(0,245,255,0.4)] transition-all flex items-center justify-center md:justify-start gap-2 shadow-md backdrop-blur-xl w-full cursor-pointer"
+              className="rotating-blue-hover glass-panel min-h-[42px] px-3 py-2.5 rounded-2xl text-xs font-mono font-bold tracking-wider text-[#00F5FF] bg-[#050811]/90 border border-[#00F5FF]/50 hover:bg-[#00F5FF]/20 hover:border-[#00F5FF] hover:shadow-[0_0_20px_rgba(0,245,255,0.4)] transition-all flex items-center justify-center md:justify-start gap-2 shadow-md backdrop-blur-xl w-full cursor-pointer"
               title="Return to 3D Orbit Monolith"
             >
               <RotateCw className="w-3.5 h-3.5 text-[#00F5FF] shrink-0" />
@@ -1531,7 +1534,7 @@ export const SmartPhoneView: React.FC<SmartPhoneViewProps> = ({
               toggleFold();
             }}
             onMouseEnter={() => sound.playHover()}
-            className="hidden sm:flex glass-panel min-h-[42px] px-3 py-2.5 rounded-2xl border border-white/10 hover:border-[#00F5FF]/50 hover:bg-[#00F5FF]/10 text-slate-300 hover:text-white transition-all items-center justify-center md:justify-start gap-2 shadow-md backdrop-blur-md w-full text-xs cursor-pointer"
+            className="rotating-blue-hover hidden sm:flex glass-panel min-h-[42px] px-3 py-2.5 rounded-2xl border border-white/10 hover:border-[#00F5FF]/50 hover:bg-[#00F5FF]/10 text-slate-300 hover:text-white transition-all items-center justify-center md:justify-start gap-2 shadow-md backdrop-blur-md w-full text-xs cursor-pointer"
             title="Unfold to Tablet View"
           >
             <Tablet className="w-3.5 h-3.5 text-[#00F5FF] shrink-0" />
@@ -1547,9 +1550,9 @@ export const SmartPhoneView: React.FC<SmartPhoneViewProps> = ({
               toggleSPen();
             }}
             onMouseEnter={() => sound.playHover()}
-            className={`glass-panel min-h-[42px] px-3 py-2.5 rounded-2xl border transition-all flex items-center justify-center md:justify-start gap-2 shadow-md backdrop-blur-md w-full text-xs cursor-pointer ${
+            className={`rotating-blue-hover glass-panel min-h-[42px] px-3 py-2.5 rounded-2xl border transition-all flex items-center justify-center md:justify-start gap-2 shadow-md backdrop-blur-md w-full text-xs cursor-pointer ${
               isSPenEjected
-                ? 'border-amber-400 bg-amber-500/20 text-amber-300 shadow-[0_0_15px_rgba(245,158,11,0.4)]'
+                ? 'rotating-blue-active border-amber-400 bg-amber-500/20 text-amber-300 shadow-[0_0_15px_rgba(245,158,11,0.4)]'
                 : 'border-white/10 hover:border-amber-400/50 hover:bg-amber-400/10 text-slate-300 hover:text-white'
             }`}
             title="Eject / Insert Virtual S-Pen Stylus"
@@ -1559,7 +1562,7 @@ export const SmartPhoneView: React.FC<SmartPhoneViewProps> = ({
           </button>
 
           {/* Display Size Scale Controller */}
-          <div className="col-span-2 glass-panel p-2.5 rounded-2xl border border-white/10 backdrop-blur-md flex flex-col gap-1.5 w-full">
+          <div className="rotating-blue-hover col-span-2 glass-panel p-2.5 rounded-2xl border border-white/10 backdrop-blur-md flex flex-col gap-1.5 w-full">
             <span className="text-[10px] font-mono text-slate-400 px-1">Display Size</span>
             <div className="flex items-center justify-between gap-1 bg-black/40 p-1 rounded-xl border border-white/5">
               {[0.75, 0.85, 1, 1.1].map((s) => (
@@ -1572,7 +1575,7 @@ export const SmartPhoneView: React.FC<SmartPhoneViewProps> = ({
                     sound.playClick();
                     setScaleFactor(s);
                   }}
-                  className={`flex-1 py-1 rounded text-[10px] font-mono transition-colors text-center cursor-pointer ${
+                  className={`rotating-blue-hover flex-1 py-1 rounded text-[10px] font-mono transition-colors text-center cursor-pointer ${
                     scaleFactor === s
                       ? 'bg-[#00F5FF] text-black font-bold shadow-[0_0_10px_rgba(0,245,255,0.4)]'
                       : 'text-slate-400 hover:text-white'
@@ -1603,7 +1606,7 @@ export const SmartPhoneView: React.FC<SmartPhoneViewProps> = ({
               toggleFold();
             }}
             onMouseEnter={() => sound.playHover()}
-            className="glass-panel px-4 py-2.5 rounded-2xl text-xs font-mono font-bold tracking-wider text-[#00F5FF] bg-[#00F5FF]/20 border-2 border-[#00F5FF] hover:bg-[#00F5FF]/30 hover:shadow-[0_0_25px_rgba(0,245,255,0.5)] transition-all flex items-center gap-2 shadow-lg backdrop-blur-xl w-auto xl:w-full justify-center active:scale-95 cursor-pointer"
+            className="rotating-blue-hover glass-panel px-4 py-2.5 rounded-2xl text-xs font-mono font-bold tracking-wider text-[#00F5FF] bg-[#00F5FF]/20 border-2 border-[#00F5FF] hover:bg-[#00F5FF]/30 hover:shadow-[0_0_25px_rgba(0,245,255,0.5)] transition-all flex items-center gap-2 shadow-lg backdrop-blur-xl w-auto xl:w-full justify-center active:scale-95 cursor-pointer"
             title="Fold back to Smartphone Portrait View"
           >
             <Smartphone className="w-4 h-4 text-[#00F5FF]" />
@@ -1622,7 +1625,7 @@ export const SmartPhoneView: React.FC<SmartPhoneViewProps> = ({
                 onSwitchTo3D();
               }}
               onMouseEnter={() => sound.playHover()}
-              className="glass-panel px-3.5 py-2.5 rounded-2xl text-xs font-mono font-bold tracking-wider text-slate-200 bg-[#050811]/90 border border-white/15 hover:border-[#00F5FF]/60 hover:text-[#00F5FF] transition-all flex items-center gap-2 shadow-md backdrop-blur-xl w-auto xl:w-full justify-center active:scale-95 cursor-pointer"
+              className="rotating-blue-hover glass-panel px-3.5 py-2.5 rounded-2xl text-xs font-mono font-bold tracking-wider text-slate-200 bg-[#050811]/90 border border-white/15 hover:border-[#00F5FF]/60 hover:text-[#00F5FF] transition-all flex items-center gap-2 shadow-md backdrop-blur-xl w-auto xl:w-full justify-center active:scale-95 cursor-pointer"
               title="Return to 3D Orbit Monolith"
             >
               <RotateCw className="w-3.5 h-3.5 text-[#00F5FF]" />
@@ -1639,9 +1642,9 @@ export const SmartPhoneView: React.FC<SmartPhoneViewProps> = ({
               toggleSPen();
             }}
             onMouseEnter={() => sound.playHover()}
-            className={`glass-panel px-3.5 py-2.5 rounded-2xl border transition-all flex items-center gap-2 shadow-md backdrop-blur-md w-auto xl:w-full justify-center text-xs cursor-pointer ${
+            className={`rotating-blue-hover glass-panel px-3.5 py-2.5 rounded-2xl border transition-all flex items-center gap-2 shadow-md backdrop-blur-md w-auto xl:w-full justify-center text-xs cursor-pointer ${
               isSPenEjected
-                ? 'border-amber-400 bg-amber-500/20 text-amber-300 shadow-[0_0_15px_rgba(245,158,11,0.4)]'
+                ? 'rotating-blue-active border-amber-400 bg-amber-500/20 text-amber-300 shadow-[0_0_15px_rgba(245,158,11,0.4)]'
                 : 'border-white/10 hover:border-amber-400/50 hover:bg-amber-400/10 text-slate-300 hover:text-white'
             }`}
             title="Eject / Insert Virtual S-Pen Stylus"
@@ -1659,7 +1662,7 @@ export const SmartPhoneView: React.FC<SmartPhoneViewProps> = ({
               toggleFold();
             }}
             onMouseEnter={() => sound.playHover()}
-            className="glass-panel px-3.5 py-2.5 rounded-2xl border border-rose-500/30 hover:border-rose-500/60 hover:bg-rose-500/10 text-rose-300 hover:text-rose-200 transition-all flex items-center gap-2 shadow-md backdrop-blur-md w-auto xl:w-full justify-center text-xs cursor-pointer"
+            className="rotating-blue-hover glass-panel px-3.5 py-2.5 rounded-2xl border border-rose-500/30 hover:border-rose-500/60 hover:bg-rose-500/10 text-rose-300 hover:text-rose-200 transition-all flex items-center gap-2 shadow-md backdrop-blur-md w-auto xl:w-full justify-center text-xs cursor-pointer"
             title="Fold Tablet View"
           >
             <X className="w-4 h-4 text-rose-400" />

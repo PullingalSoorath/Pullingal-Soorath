@@ -494,3 +494,123 @@
   overscroll-behavior-y: contain;
 }
 
+/* ========================================================
+   ROTATING ELECTRIC-BLUE SELECTION BORDER FOR ACTIVE WIDGETS
+   ======================================================== */
+@keyframes widget-orbit-spin {
+  from {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+.selected-widget-orbit {
+  padding: 2.5px;
+  overflow: hidden;
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+}
+
+.selected-widget-orbit::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(220%, 1300px);
+  aspect-ratio: 1 / 1;
+  background: conic-gradient(
+    from 0deg,
+    rgba(0, 245, 255, 0.14) 0deg,
+    rgba(59, 130, 246, 0.42) 40deg,
+    #00f5ff 85deg,
+    #e0f2fe 105deg,
+    #38bdf8 128deg,
+    #3b82f6 165deg,
+    rgba(0, 245, 255, 0.14) 220deg,
+    rgba(59, 130, 246, 0.28) 300deg,
+    rgba(0, 245, 255, 0.14) 360deg
+  );
+  animation: widget-orbit-spin 2.4s linear infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .selected-widget-orbit::before {
+    animation: none;
+  }
+}
+
+/* ========================================================
+   ROTATING BLUE BORDER (.rotating-blue-hover / .rotating-blue-active)
+   ======================================================== */
+@property --orbit-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes orbit-angle-spin {
+  to {
+    --orbit-angle: 360deg;
+  }
+}
+
+.rotating-blue-hover,
+.rotating-blue-active {
+  position: relative;
+}
+
+.rotating-blue-hover::after,
+.rotating-blue-active::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 2px;
+  background: conic-gradient(
+    from var(--orbit-angle),
+    rgba(0, 245, 255, 0.14) 0deg,
+    rgba(59, 130, 246, 0.42) 40deg,
+    #00f5ff 85deg,
+    #e0f2fe 105deg,
+    #38bdf8 128deg,
+    #3b82f6 165deg,
+    rgba(0, 245, 255, 0.14) 220deg,
+    rgba(59, 130, 246, 0.28) 300deg,
+    rgba(0, 245, 255, 0.14) 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 30;
+  transition: opacity 0.22s ease;
+}
+
+.rotating-blue-hover:hover::after,
+.rotating-blue-active::after {
+  opacity: 1;
+  animation: orbit-angle-spin 2.4s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rotating-blue-hover:hover::after,
+  .rotating-blue-active::after {
+    animation: none;
+  }
+}
+

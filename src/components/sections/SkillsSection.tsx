@@ -186,18 +186,20 @@ export const SkillsSection: React.FC = () => {
     .filter(Boolean) as SkillCategory[];
 
   return (
-    <section id="skills" className="relative py-24 sm:py-32 overflow-hidden border-t border-white/5">
+    <section id="skills" className="relative pt-24 sm:pt-28 pb-16 overflow-hidden border-t border-white/5">
       <div className="w-full px-6 sm:px-10 lg:px-14 xl:px-20 2xl:px-24 relative z-10">
         {/* Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
+        <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-6">
           <div>
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#3D5AFE]/10 border border-[#3D5AFE]/30 text-sm font-mono tracking-widest text-[#3D5AFE] mb-4">
-              <span className="w-2 h-2 rounded-full bg-[#3D5AFE]" />
-              <span>02 // CAPABILITY TELEMETRY</span>
+            <div className="flex flex-col items-start">
+              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#3D5AFE]/10 border border-[#3D5AFE]/30 text-sm font-mono tracking-widest text-[#3D5AFE] mb-4">
+                <span className="w-2 h-2 rounded-full bg-[#3D5AFE]" />
+                <span>04 // CAPABILITY TELEMETRY</span>
+              </div>
+              <h2 className="text-3xl sm:text-5xl font-extrabold font-orbitron text-white tracking-tight">
+                VERIFIED <span className="text-[#00F5FF]">SKILL MATRIX</span>
+              </h2>
             </div>
-            <h2 className="text-3xl sm:text-5xl font-extrabold font-orbitron text-white tracking-tight">
-              VERIFIED <span className="text-[#00F5FF]">SKILL MATRIX</span>
-            </h2>
             <p className="text-lg font-space text-slate-300 mt-3 max-w-3xl leading-relaxed">
               From Flutter & Dart framework architecture to BLoC state, SQFlite/Hive storage, and Figma UI/UX design.
             </p>
@@ -211,9 +213,9 @@ export const SkillsSection: React.FC = () => {
                 setViewMode('cards');
               }}
               onMouseEnter={() => sound.playHover()}
-              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-mono transition-all ${
+              className={`rotating-blue-hover flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-mono transition-all ${
                 viewMode === 'cards'
-                  ? 'bg-[#00F5FF]/20 text-[#00F5FF] border border-[#00F5FF]/40'
+                  ? 'rotating-blue-active bg-[#00F5FF]/20 text-[#00F5FF] border border-[#00F5FF]/40'
                   : 'text-slate-300 hover:text-white'
               }`}
             >
@@ -226,9 +228,9 @@ export const SkillsSection: React.FC = () => {
                 setViewMode('constellation');
               }}
               onMouseEnter={() => sound.playHover()}
-              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-mono transition-all ${
+              className={`rotating-blue-hover flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-mono transition-all ${
                 viewMode === 'constellation'
-                  ? 'bg-[#7C4DFF]/20 text-[#7C4DFF] border border-[#7C4DFF]/40'
+                  ? 'rotating-blue-active bg-[#7C4DFF]/20 text-[#7C4DFF] border border-[#7C4DFF]/40'
                   : 'text-slate-300 hover:text-white'
               }`}
             >
@@ -254,9 +256,9 @@ export const SkillsSection: React.FC = () => {
                     setActiveCategory('all');
                   }}
                   onMouseEnter={() => sound.playHover()}
-                  className={`px-4 py-2.5 rounded-xl text-sm font-mono whitespace-nowrap transition-all ${
+                  className={`rotating-blue-hover px-4 py-2.5 rounded-xl text-sm font-mono whitespace-nowrap transition-all ${
                     activeCategory === 'all'
-                      ? 'bg-white text-black font-bold shadow-lg'
+                      ? 'rotating-blue-active bg-white text-black font-bold shadow-lg'
                       : 'glass-panel text-slate-300 hover:text-white border border-white/10'
                   }`}
                 >
@@ -270,9 +272,9 @@ export const SkillsSection: React.FC = () => {
                       setActiveCategory(cat.id);
                     }}
                     onMouseEnter={() => sound.playHover()}
-                    className={`px-4 py-2.5 rounded-xl text-sm font-mono whitespace-nowrap transition-all ${
+                    className={`rotating-blue-hover px-4 py-2.5 rounded-xl text-sm font-mono whitespace-nowrap transition-all ${
                       activeCategory === cat.id
-                        ? 'bg-[#00F5FF]/20 text-[#00F5FF] border border-[#00F5FF]/50 shadow-[0_0_12px_rgba(0,245,255,0.25)]'
+                        ? 'rotating-blue-active bg-[#00F5FF]/20 text-[#00F5FF] border border-[#00F5FF]/50 shadow-[0_0_12px_rgba(0,245,255,0.25)]'
                         : 'glass-panel text-slate-300 hover:text-white border border-white/10'
                     }`}
                   >
@@ -333,7 +335,7 @@ export const SkillsSection: React.FC = () => {
                         <div
                           key={skill.name}
                           onMouseEnter={() => sound.playHover()}
-                          className="glass-panel glass-panel-hover p-6 rounded-2xl border border-white/10 h-full flex flex-col justify-between group relative overflow-hidden"
+                          className="rotating-blue-hover glass-panel glass-panel-hover p-6 rounded-2xl border border-white/10 h-full flex flex-col justify-between group relative overflow-hidden"
                         >
                           {/* Accent corner glow */}
                           <div

@@ -3,15 +3,24 @@ import React, { useState, useRef } from 'react';
 interface NeonPortraitProps {
   imageSrc?: string;
   variant?: 'card' | 'frameless';
+  onVariantChange?: (variant: 'card' | 'frameless') => void;
+  hideToggle?: boolean;
   className?: string;
 }
 
 export const NeonPortrait: React.FC<NeonPortraitProps> = ({
   imageSrc = './profile-neon.jpg',
-  variant: initialVariant = 'card',
+  variant: controlledVariant,
+  onVariantChange,
+  hideToggle = false,
   className = '',
 }) => {
-  const [variant, setVariant] = useState<'card' | 'frameless'>(initialVariant);
+  const [internalVariant, setInternalVariant] = useState<'card' | 'frameless'>('card');
+  const variant = controlledVariant ?? internalVariant;
+  const setVariant = (next: 'card' | 'frameless') => {
+    setInternalVariant(next);
+    onVariantChange?.(next);
+  };
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
   const [isHovered, setIsHovered] = useState(false);
   const cardRef = useRef<HTMLDivElement>(null);
@@ -38,28 +47,30 @@ export const NeonPortrait: React.FC<NeonPortraitProps> = ({
   return (
     <div className={`relative flex flex-col items-center ${className}`}>
       {/* Interactive Variant Toggle Pill */}
-      <div className="flex items-center gap-1.5 p-1.5 mb-5 rounded-full bg-slate-900/80 border border-white/10 backdrop-blur-md text-sm font-mono z-20">
-        <button
-          onClick={() => setVariant('card')}
-          className={`px-4 py-2 rounded-full transition-all ${
-            variant === 'card'
-              ? 'bg-gradient-to-r from-[#00F5FF]/20 to-[#FF0080]/20 text-white border border-[#00F5FF]/50 shadow-[0_0_12px_rgba(0,245,255,0.25)]'
-              : 'text-slate-300 hover:text-white'
-          }`}
-        >
-          Option A: Cyber Card
-        </button>
-        <button
-          onClick={() => setVariant('frameless')}
-          className={`px-4 py-2 rounded-full transition-all ${
-            variant === 'frameless'
-              ? 'bg-gradient-to-r from-[#00F5FF]/20 to-[#FF0080]/20 text-white border border-[#FF0080]/50 shadow-[0_0_12px_rgba(255,0,128,0.25)]'
-              : 'text-slate-300 hover:text-white'
-          }`}
-        >
-          Option B: Frameless
-        </button>
-      </div>
+      {!hideToggle && (
+        <div className="flex items-center gap-1.5 p-1.5 mb-5 rounded-full bg-slate-900/80 border border-white/10 backdrop-blur-md text-sm font-mono z-20">
+          <button
+            onClick={() => setVariant('card')}
+            className={`rotating-blue-hover px-4 py-2 rounded-full transition-all ${
+              variant === 'card'
+                ? 'rotating-blue-active bg-gradient-to-r from-[#00F5FF]/20 to-[#FF0080]/20 text-white border border-[#00F5FF]/50 shadow-[0_0_12px_rgba(0,245,255,0.25)]'
+                : 'text-slate-300 hover:text-white'
+            }`}
+          >
+            Option A: Cyber Card
+          </button>
+          <button
+            onClick={() => setVariant('frameless')}
+            className={`rotating-blue-hover px-4 py-2 rounded-full transition-all ${
+              variant === 'frameless'
+                ? 'rotating-blue-active bg-gradient-to-r from-[#00F5FF]/20 to-[#FF0080]/20 text-white border border-[#FF0080]/50 shadow-[0_0_12px_rgba(255,0,128,0.25)]'
+                : 'text-slate-300 hover:text-white'
+            }`}
+          >
+            Option B: Frameless
+          </button>
+        </div>
+      )}
 
       {/* Main Container */}
       <div
@@ -102,7 +113,7 @@ export const NeonPortrait: React.FC<NeonPortraitProps> = ({
                 ? 'transform 0.1s ease-out'
                 : 'transform 0.5s cubic-bezier(0.16, 1, 0.3, 1)',
             }}
-            className="relative rounded-3xl p-2 bg-[#0c101c]/70 backdrop-blur-xl border border-white/10 shadow-[0_20px_50px_rgba(0,0,0,0.8),0_0_20px_rgba(0,245,255,0.15)] group-hover:border-[#00F5FF]/40 transition-colors duration-500"
+            className="rotating-blue-hover relative rounded-3xl p-2 bg-[#0c101c]/70 backdrop-blur-xl border border-white/10 shadow-[0_20px_50px_rgba(0,0,0,0.8),0_0_20px_rgba(0,245,255,0.15)] group-hover:border-[#00F5FF]/40 transition-colors duration-500"
           >
             {/* Glowing Tech HUD Corner Accents */}
             <div className="absolute top-2 left-2 w-3.5 h-3.5 border-t-2 border-l-2 border-[#00F5FF] rounded-tl-lg pointer-events-none" />
@@ -169,12 +180,6 @@ export const NeonPortrait: React.FC<NeonPortraitProps> = ({
               {/* Edge Gradient Falloff Overlay into Background #05060A */}
               <div className="absolute inset-0 bg-gradient-to-t from-[#05060A] via-transparent to-transparent opacity-80 pointer-events-none" />
               <div className="absolute inset-0 bg-gradient-to-r from-[#05060A]/40 via-transparent to-[#05060A]/40 pointer-events-none" />
-            </div>
-
-            {/* Subtle Floating Coordinates Badge */}
-            <div className="absolute bottom-4 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full bg-black/70 border border-white/10 backdrop-blur-md text-xs font-mono text-slate-200 flex items-center gap-2 whitespace-nowrap shadow-lg">
-              <span className="w-2 h-2 rounded-full bg-[#00F5FF]" />
-              <span>PS // THIRUPURAM, TRIVANDRUM, KERALA</span>
             </div>
           </div>
         )}

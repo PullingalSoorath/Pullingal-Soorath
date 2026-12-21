@@ -51,7 +51,7 @@ export const SmartphoneShowcaseSection: React.FC<SmartphoneShowcaseSectionProps>
   return (
     <section
       id="smartphone"
-      className="relative py-20 sm:py-24 lg:py-28 overflow-hidden border-t border-white/5"
+      className="relative pt-24 sm:pt-28 pb-16 overflow-hidden border-t border-white/5"
     >
       {/* Ambient Background Glows */}
       <div className="absolute inset-0 cyber-grid opacity-20 pointer-events-none" />
@@ -62,15 +62,17 @@ export const SmartphoneShowcaseSection: React.FC<SmartphoneShowcaseSectionProps>
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 xl:gap-14 items-center">
           {/* Left Column: Intro + Interactive App Feature Cards */}
           <div className="lg:col-span-5 xl:col-span-5 flex flex-col justify-center">
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#00F5FF]/10 border border-[#00F5FF]/30 text-sm font-mono tracking-wider text-[#00F5FF] w-fit mb-4">
-              <Smartphone className="w-4 h-4" />
-              <span>INTERACTIVE DEVICE // LIVE SIMULATION</span>
-            </div>
+            <div className="flex flex-col items-start">
+              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#00F5FF]/10 border border-[#00F5FF]/30 text-sm font-mono tracking-wider text-[#00F5FF] w-fit mb-4">
+                <Smartphone className="w-4 h-4" />
+                <span>03 // INTERACTIVE DEVICE &bull; LIVE SIMULATION</span>
+              </div>
 
-            <h2 className="text-3xl sm:text-5xl xl:text-6xl font-extrabold font-orbitron text-white tracking-tight leading-[1.06] mb-4">
-              EXPERIENCE MY{' '}
-              <span className="text-[#00F5FF] text-glow-cyan">LIVE PHONE</span>
-            </h2>
+              <h2 className="text-3xl sm:text-5xl xl:text-6xl font-extrabold font-orbitron text-white tracking-tight leading-[1.06] mb-4">
+                EXPERIENCE MY{' '}
+                <span className="text-[#00F5FF] text-glow-cyan">LIVE PHONE</span>
+              </h2>
+            </div>
 
             <p className="text-base sm:text-lg font-space text-slate-300 leading-relaxed mb-8 max-w-xl">
               Try out a fully interactive smartphone simulation running right in your browser.
@@ -85,7 +87,7 @@ export const SmartphoneShowcaseSection: React.FC<SmartphoneShowcaseSectionProps>
                 return (
                   <div
                     key={item.title}
-                    className="glass-panel rounded-2xl p-5 sm:p-6 border border-white/10 hover:border-[#00F5FF]/35 transition-all group h-full flex flex-col"
+                    className="rotating-blue-hover glass-panel rounded-2xl p-5 sm:p-6 border border-white/10 hover:border-[#00F5FF]/35 transition-all group h-full flex flex-col"
                   >
                     <div
                       className="w-11 h-11 p-2.5 rounded-xl flex items-center justify-center mb-4 border border-white/10 shrink-0"

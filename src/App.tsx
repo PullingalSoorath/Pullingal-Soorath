@@ -6,18 +6,17 @@ import { BackgroundCanvas } from './components/3d/BackgroundCanvas';
 import { CyberCursor } from './components/cursor/CyberCursor';
 import { Navbar } from './components/navigation/Navbar';
 import { HeroSection } from './components/sections/HeroSection';
-import { SmartphoneShowcaseSection } from './components/sections/SmartphoneShowcaseSection';
 import { AboutSection } from './components/sections/AboutSection';
+import { TimelineSection } from './components/sections/TimelineSection';
+import { SmartphoneShowcaseSection } from './components/sections/SmartphoneShowcaseSection';
 import { SkillsSection } from './components/sections/SkillsSection';
 import { ProjectsSection } from './components/sections/ProjectsSection';
-import { TimelineSection } from './components/sections/TimelineSection';
 import { ContactSection } from './components/sections/ContactSection';
 import { Footer } from './components/navigation/Footer';
 import { CVDownloadModal } from './components/modals/CVDownloadModal';
-import { SectionReveal } from './components/ui/SectionReveal';
 
-// Smooth cubic ease-in-out for cinematic glides
-const easeInOutCubic = (t: number) =>
+// Smooth cubic ease-in-out curve for programmatic Lenis glides
+const easeWeightedInOut = (t: number) =>
   t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 
 export function App() {
@@ -26,92 +25,99 @@ export function App() {
     visible: boolean;
     scrollStep: 0 | 1;
   }>({ visible: false, scrollStep: 0 });
-  const lenisRef = useRef<Lenis | null>(null);
-  const unlockAndProceedRef = useRef<(() => void) | null>(null);
 
-  const handleProceedFromHero = useCallback(() => {
-    unlockAndProceedRef.current?.();
+  const lenisRef = useRef<Lenis | null>(null);
+  const heroStateRef = useRef<{
+    settledAt: number | null;
+    unlocked: boolean;
+  }>({ settledAt: null, unlocked: false });
+
+  // Universal smooth navigation handler (Navbar, Footer, Hero CTAs, Modals)
+  const handleNavigate = useCallback((sectionId: string) => {
+    const targetId = sectionId === 'contact' ? 'connect' : sectionId;
+    const lenis = lenisRef.current;
+
+    if (targetId === 'hero') {
+      heroStateRef.current = { settledAt: null, unlocked: false };
+      setHeroPromptState({ visible: false, scrollStep: 0 });
+      if (lenis) {
+        lenis.scrollTo(0, {
+          duration: 1.6,
+          easing: easeWeightedInOut,
+        });
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      return;
+    }
+
+    const el = document.getElementById(targetId) || document.getElementById(sectionId);
+    if (!el) return;
+
+    heroStateRef.current.unlocked = true;
+    setHeroPromptState({ visible: false, scrollStep: 0 });
+
+    if (lenis) {
+      lenis.scrollTo(el, {
+        duration: 1.6,
+        easing: easeWeightedInOut,
+      });
+    } else {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
   }, []);
 
+  const handleProceedFromHero = useCallback(() => {
+    handleNavigate('about');
+  }, [handleNavigate]);
+
+  // Listen for custom navigation events (e.g. ProjectModal private walkthrough CTA)
   useEffect(() => {
-    // Force browser to always start at the top on every visit/reload
+    const onCustomNav = (e: Event) => {
+      const detail = (e as CustomEvent<string>).detail;
+      if (detail) handleNavigate(detail);
+    };
+    window.addEventListener('portfolio:navigate', onCustomNav);
+    return () => window.removeEventListener('portfolio:navigate', onCustomNav);
+  }, [handleNavigate]);
+
+  // Single weighted Lenis smooth scroll across the entire site + Hero mandatory click-exit
+  useEffect(() => {
     if ('scrollRestoration' in history) {
       history.scrollRestoration = 'manual';
     }
     window.scrollTo(0, 0);
 
-    // Weighted, flicker-free smooth scrolling via Lenis
     const lenis = new Lenis({
       lerp: 0.055,
-      wheelMultiplier: 0.34,
+      wheelMultiplier: 0.65,
       touchMultiplier: 1.0,
       smoothWheel: true,
       syncTouch: false,
     });
     lenisRef.current = lenis;
 
-    // ------------------------------------------------------------------
-    // 2-Scroll Hero Completion Gate + "Click here to know more about Me"
-    // - Frames 1..240 finish first at heroEnd
-    // - Scroll 1 at heroEnd highlights the "Click here to know more about Me" button
-    // - Scroll 2 (or clicking the button) smoothly glides to #smartphone
-    // ------------------------------------------------------------------
-    let heroSettledAt: number | null = null;
-    let scroll1At: number | null = null;
-    let heroUnlocked = false;
-    let isStepping = false;
-    let stepResetTimer: number | null = null;
-
-    const glideToElement = (targetEl: HTMLElement) => {
-      isStepping = true;
-      lenis.scrollTo(targetEl, {
-        duration: 1.5,
-        easing: easeInOutCubic,
-        onComplete: () => {
-          isStepping = false;
-        },
-      });
-      if (stepResetTimer !== null) window.clearTimeout(stepResetTimer);
-      stepResetTimer = window.setTimeout(() => {
-        isStepping = false;
-      }, 1600);
-    };
-
-    const unlockAndProceed = () => {
-      const smartphoneEl = document.getElementById('smartphone');
-      if (!smartphoneEl || isStepping) return;
-      heroUnlocked = true;
-      scroll1At = null;
-      setHeroPromptState({ visible: false, scrollStep: 0 });
-      glideToElement(smartphoneEl);
-    };
-
-    unlockAndProceedRef.current = unlockAndProceed;
-
+    // Only enforces the mandatory "Click here to know more about Me" exit at the end of Hero;
+    // once past Hero, Lenis scrolls continuously across all post-Hero pages with zero locks.
     const handleWheel = (e: WheelEvent) => {
-      // Never intercept inner scrollable containers (phone, terminal, modals)
       const target = e.target as HTMLElement | null;
       if (target && target.closest('[data-lenis-prevent]')) return;
-
       if (Math.abs(e.deltaY) < 1) return;
 
-      const heroEl = document.getElementById('hero');
-      const smartphoneEl = document.getElementById('smartphone');
-      if (!heroEl || !smartphoneEl) return;
+      const hs = heroStateRef.current;
+      if (hs.unlocked) return;
 
+      const heroEl = document.getElementById('hero');
+      if (!heroEl) return;
       const heroEnd = heroEl.offsetTop + Math.max(0, heroEl.offsetHeight - window.innerHeight);
       const currentY = lenis.scroll ?? window.scrollY;
 
-      // Re-arm gate if visitor scrolls back up inside the hero animation
       if (currentY < heroEnd - 100) {
-        heroUnlocked = false;
-        heroSettledAt = null;
-        scroll1At = null;
+        hs.settledAt = null;
         setHeroPromptState((prev) => (prev.visible ? { visible: false, scrollStep: 0 } : prev));
         return;
       }
 
-      // Never block upward scrolling
       if (e.deltaY < 0) {
         if (currentY <= heroEnd + 40) {
           setHeroPromptState((prev) => (prev.visible ? { visible: false, scrollStep: 0 } : prev));
@@ -119,53 +125,20 @@ export function App() {
         return;
       }
 
-      // While gliding smoothly to #smartphone, keep Lenis uninterrupted
-      if (isStepping) {
-        e.preventDefault();
-        return;
-      }
-
-      // Once user completes the Hero frames (reaches heroEnd)
-      if (!heroUnlocked && currentY >= heroEnd - 14 && currentY < smartphoneEl.offsetTop - 24) {
-        const now = performance.now();
-
-        if (heroSettledAt === null) {
-          heroSettledAt = now;
-          scroll1At = null;
-          e.preventDefault();
-          e.stopPropagation();
-          lenis.scrollTo(heroEnd, { immediate: true });
-          setHeroPromptState({ visible: true, scrollStep: 0 });
-          return;
-        }
-
-        // Absorb tail momentum from arriving at frame 240 (260ms)
-        if (now - heroSettledAt < 260) {
-          e.preventDefault();
-          e.stopPropagation();
-          return;
-        }
-
-        // SCROLL 1: Highlight CTA button & pause briefly before Scroll 2
-        if (scroll1At === null) {
-          scroll1At = now;
-          setHeroPromptState({ visible: true, scrollStep: 1 });
-          e.preventDefault();
-          e.stopPropagation();
-          return;
-        }
-
-        // Absorb lingering burst from Scroll 1 (260ms fixed reference — never resets!)
-        if (now - scroll1At < 260) {
-          e.preventDefault();
-          e.stopPropagation();
-          return;
-        }
-
-        // SCROLL 2: Second scroll immediately unlocks & moves to next page
+      if (currentY >= heroEnd - 14) {
         e.preventDefault();
         e.stopPropagation();
-        unlockAndProceed();
+
+        if (hs.settledAt === null) {
+          hs.settledAt = performance.now();
+          lenis.scrollTo(heroEnd, { immediate: true });
+          setHeroPromptState({ visible: true, scrollStep: 0 });
+        } else {
+          if (currentY > heroEnd + 2) {
+            lenis.scrollTo(heroEnd, { immediate: true });
+          }
+          setHeroPromptState({ visible: true, scrollStep: 1 });
+        }
       }
     };
 
@@ -173,20 +146,20 @@ export function App() {
       const heroEl = document.getElementById('hero');
       if (!heroEl) return;
       const heroEnd = heroEl.offsetTop + Math.max(0, heroEl.offsetHeight - window.innerHeight);
+      const hs = heroStateRef.current;
 
-      if (scroll < heroEnd - 100) {
-        heroUnlocked = false;
-        heroSettledAt = null;
-        scroll1At = null;
+      if (scroll < heroEnd - 120) {
+        hs.unlocked = false;
+        hs.settledAt = null;
         setHeroPromptState((prev) => (prev.visible ? { visible: false, scrollStep: 0 } : prev));
         return;
       }
 
-      if (heroUnlocked || isStepping) return;
+      if (hs.unlocked) return;
 
-      if (scroll >= heroEnd - 10 && scroll < heroEnd + 180) {
-        if (heroSettledAt === null) {
-          heroSettledAt = performance.now();
+      if (scroll >= heroEnd - 10) {
+        if (hs.settledAt === null) {
+          hs.settledAt = performance.now();
           setHeroPromptState({ visible: true, scrollStep: 0 });
         }
         if (scroll > heroEnd + 2) {
@@ -207,37 +180,18 @@ export function App() {
     return () => {
       unsubscribeScroll();
       window.removeEventListener('wheel', handleWheel, { capture: true });
-      if (stepResetTimer !== null) window.clearTimeout(stepResetTimer);
       window.cancelAnimationFrame(rafId);
       lenis.destroy();
       lenisRef.current = null;
-      unlockAndProceedRef.current = null;
     };
   }, []);
-
-  const handleNavigate = (sectionId: string) => {
-    const targetId = sectionId === 'contact' ? 'connect' : sectionId;
-    const el = document.getElementById(targetId) || document.getElementById(sectionId);
-    if (!el) return;
-
-    setHeroPromptState({ visible: false, scrollStep: 0 });
-
-    if (lenisRef.current) {
-      lenisRef.current.scrollTo(el, {
-        duration: 1.6,
-        easing: easeInOutCubic,
-      });
-    } else {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-  };
 
   return (
     <div className="relative min-h-screen bg-[#05060A] text-slate-100 selection:bg-[#00F5FF]/30 selection:text-[#00F5FF]">
       {/* Interactive Custom Cyber Cursor */}
       <CyberCursor />
 
-      {/* Dynamic GPU-Accelerated Fluid WebGL Canvas Background */}
+      {/* Dynamic GPU-Accelerated Fluid WebGL Canvas Background (Fixed GPU Layer) */}
       <BackgroundCanvas />
 
       {/* Floating Glassmorphism Navigation Pill */}
@@ -246,49 +200,37 @@ export function App() {
         onNavigate={handleNavigate}
       />
 
-      {/* Main Content Sections */}
+      {/* Unified Smooth Continuous Vertical Flow */}
       <main className="relative z-10 flex flex-col">
-        {/* 01. Scroll-Driven Vault-to-Orbit Hero Section */}
+        {/* 1. Hero Section (100% Untouched) */}
         <HeroSection
           onOpenCVModal={() => setIsCVModalOpen(true)}
           onNavigate={handleNavigate}
         />
 
-        {/* 01.5. Interactive Smart Phone Simulation Showcase */}
-        <SectionReveal>
-          <SmartphoneShowcaseSection
-            onOpenCVModal={() => setIsCVModalOpen(true)}
-            onNavigate={handleNavigate}
-          />
-        </SectionReveal>
+        {/* 2. HUMAN ARCHITECTURE BEHIND THE CODE */}
+        <AboutSection />
 
-        {/* 02. About & Core Identity (Cyber-Grid Architecture) */}
-        <SectionReveal>
-          <AboutSection />
-        </SectionReveal>
+        {/* 3. JOURNEY & EDUCATION */}
+        <TimelineSection />
 
-        {/* 03. Holographic Skill Matrix & 3D Constellation */}
-        <SectionReveal>
-          <SkillsSection />
-        </SectionReveal>
+        {/* 4. EXPERIENCE MY LIVE PHONE */}
+        <SmartphoneShowcaseSection
+          onOpenCVModal={() => setIsCVModalOpen(true)}
+          onNavigate={handleNavigate}
+        />
 
-        {/* 04. Project Matrix & 3D Spatial Gallery */}
-        <SectionReveal>
-          <ProjectsSection />
-        </SectionReveal>
+        {/* 5. VERIFIED SKILL MATRIX */}
+        <SkillsSection />
 
-        {/* 05. Journey & Milestones (Interactive Timeline Wireframe) */}
-        <SectionReveal>
-          <TimelineSection />
-        </SectionReveal>
+        {/* 6. FEATURED FLUTTER PROJECTS */}
+        <ProjectsSection />
 
-        {/* 06. Command Footer & Terminal Contact Hub */}
-        <SectionReveal>
-          <ContactSection onOpenCVModal={() => setIsCVModalOpen(true)} />
-        </SectionReveal>
+        {/* 7. INITIATE CONNECTION */}
+        <ContactSection onOpenCVModal={() => setIsCVModalOpen(true)} />
       </main>
 
-      {/* System Footer */}
+      {/* Compact System Footer */}
       <Footer onNavigate={handleNavigate} />
 
       {/* Terminal CV Download Modal */}
@@ -297,7 +239,7 @@ export function App() {
         onClose={() => setIsCVModalOpen(false)}
       />
 
-      {/* Floating "Click here to know more about Me" Button when Hero frames complete */}
+      {/* Mandatory "Click here to know more about Me" Button when Hero frames complete */}
       {heroPromptState.visible && (
         <div className="fixed bottom-14 sm:bottom-16 left-1/2 -translate-x-1/2 z-50 w-[92vw] sm:w-auto flex justify-center pointer-events-auto animate-cyber-dialog-in">
           <button
@@ -318,13 +260,13 @@ export function App() {
               Click here to know more about Me
             </span>
             <span
-              className={`hidden sm:inline-block text-xs font-mono px-2 py-0.5 rounded-full whitespace-nowrap shrink-0 ${
+              className={`hidden sm:inline-block text-xs font-mono px-2.5 py-0.5 rounded-full whitespace-nowrap shrink-0 ${
                 heroPromptState.scrollStep === 1
                   ? 'bg-black/15 text-black font-bold'
                   : 'bg-[#00F5FF]/15 text-[#00F5FF]'
               }`}
             >
-              {heroPromptState.scrollStep === 1 ? 'Scroll 1x more' : 'Scroll 2x'}
+              CLICK TO ENTER
             </span>
             <ArrowDown
               className={`w-4 h-4 shrink-0 animate-bounce ${

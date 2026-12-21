@@ -64,10 +64,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) 
     onClose();
 
     window.setTimeout(() => {
-      const target = document.getElementById('connect') || document.getElementById('contact');
-      if (target) {
-        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
+      window.dispatchEvent(new CustomEvent('portfolio:navigate', { detail: 'connect' }));
     }, 120);
   };
 

@@ -18,7 +18,7 @@ const CURRENT_YEAR = new Date().getFullYear();
 export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
   const scrollToTop = () => {
     sound.playChirp(900, 0.1);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    onNavigate('hero');
   };
 
   return (
@@ -57,9 +57,10 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               {[
                 { id: 'hero', label: 'Core Overview' },
                 { id: 'about', label: 'Human Architecture' },
+                { id: 'timeline', label: 'Journey & Education' },
+                { id: 'smartphone', label: 'Live Phone View' },
                 { id: 'skills', label: 'Skill Matrix' },
                 { id: 'projects', label: 'Featured Projects' },
-                { id: 'timeline', label: 'Journey & Education' },
                 { id: 'connect', label: 'Command Connect' },
               ].map((link) => (
                 <li key={link.id}>
@@ -104,7 +105,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
 
             <div className="pt-2.5 flex items-center gap-3">
               <a
-                href="https://github.com/pullingalsoorath"
+                href="https://github.com/PullingalSoorath"
                 target="_blank"
                 rel="noreferrer"
                 onMouseEnter={() => sound.playHover()}
@@ -114,7 +115,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                 <GithubIcon className="w-5 h-5" />
               </a>
               <a
-                href="https://linkedin.com/in/pullingalsoorath"
+                href="https://www.linkedin.com/in/pullingal-soorath"
                 target="_blank"
                 rel="noreferrer"
                 onMouseEnter={() => sound.playHover()}

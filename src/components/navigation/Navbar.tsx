@@ -18,7 +18,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCVModal, onNavigate }) => 
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 40);
 
-      const sections = ['hero', 'about', 'skills', 'projects', 'timeline', 'connect'];
+      const sections = ['hero', 'about', 'timeline', 'smartphone', 'skills', 'projects', 'connect'];
       for (const section of sections) {
         const el = document.getElementById(section);
         if (el) {
@@ -43,9 +43,10 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCVModal, onNavigate }) => 
   const navLinks = [
     { id: 'hero', label: 'Core' },
     { id: 'about', label: 'Identity' },
+    { id: 'timeline', label: 'Timeline' },
+    { id: 'smartphone', label: 'Live Phone' },
     { id: 'skills', label: 'Matrix' },
     { id: 'projects', label: 'Showcase' },
-    { id: 'timeline', label: 'Timeline' },
     { id: 'connect', label: 'Connect' },
   ];
 
@@ -56,7 +57,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCVModal, onNavigate }) => 
           isScrolled ? 'translate-y-0' : 'translate-y-0.5'
         }`}
       >
-        <nav className="w-full glass-panel px-3.5 sm:px-6 lg:px-7 py-2.5 lg:py-3 rounded-full flex items-center justify-between gap-2 sm:gap-3 border border-[#00F5FF]/20 shadow-[0_10px_35px_rgba(0,0,0,0.6)] backdrop-blur-2xl">
+        <nav className="rotating-blue-active w-full glass-panel px-3.5 sm:px-6 lg:px-7 py-2.5 lg:py-3 rounded-full flex items-center justify-between gap-2 sm:gap-3 border border-[#00F5FF]/20 shadow-[0_10px_35px_rgba(0,0,0,0.6)] backdrop-blur-2xl">
           {/* Brand & User's Custom Logo Icon */}
           <div
             onClick={() => {
@@ -81,9 +82,9 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCVModal, onNavigate }) => 
                     onNavigate(link.id);
                   }}
                   onMouseEnter={() => sound.playHover()}
-                  className={`px-4 py-2 rounded-full text-[0.9375rem] font-mono font-medium whitespace-nowrap transition-all ${
+                  className={`rotating-blue-hover px-3.5 xl:px-4 py-2 rounded-full text-[0.9375rem] font-mono font-medium whitespace-nowrap transition-all ${
                     isActive
-                      ? 'bg-[#00F5FF]/15 text-[#00F5FF] border border-[#00F5FF]/40 shadow-[0_0_12px_rgba(0,245,255,0.25)]'
+                      ? 'rotating-blue-active bg-[#00F5FF]/15 text-[#00F5FF] border border-[#00F5FF]/40 shadow-[0_0_12px_rgba(0,245,255,0.25)]'
                       : 'text-slate-300 hover:text-white hover:bg-white/5'
                   }`}
                 >
@@ -99,7 +100,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCVModal, onNavigate }) => 
             <button
               onClick={toggleSound}
               onMouseEnter={() => sound.playHover()}
-              className="hidden lg:flex p-2.5 sm:px-3.5 sm:py-2 rounded-full glass-panel border border-white/10 hover:border-[#00F5FF]/40 text-slate-200 hover:text-[#00F5FF] transition-all items-center gap-2 text-sm font-mono whitespace-nowrap"
+              className="rotating-blue-hover hidden lg:flex p-2.5 sm:px-3.5 sm:py-2 rounded-full glass-panel border border-white/10 hover:border-[#00F5FF]/40 text-slate-200 hover:text-[#00F5FF] transition-all items-center gap-2 text-sm font-mono whitespace-nowrap"
               title={isMuted ? 'Activate Procedural Cyber Audio' : 'Mute Audio'}
             >
               {isMuted ? (
@@ -126,10 +127,10 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCVModal, onNavigate }) => 
                 onOpenCVModal();
               }}
               onMouseEnter={() => sound.playHover()}
-              className="hidden lg:flex items-center gap-2 px-4 py-2 rounded-full glass-panel border border-white/10 hover:border-[#7C4DFF]/50 text-slate-200 hover:text-[#7C4DFF] text-[0.9375rem] font-mono font-semibold whitespace-nowrap transition-all"
+              className="rotating-blue-hover group hidden lg:flex items-center gap-2 px-4 py-2 rounded-full glass-panel border border-white/10 hover:border-sky-400/50 text-slate-200 hover:text-sky-400 text-[0.9375rem] font-mono font-semibold whitespace-nowrap transition-all"
             >
-              <Terminal className="w-4 h-4 text-[#7C4DFF]" />
-              <span>CV.sh</span>
+              <Terminal className="w-4 h-4 text-[#7C4DFF] group-hover:text-sky-400 transition-colors shrink-0" />
+              <span>Download Resume CV</span>
             </button>
 
             {/* Glowing CTA "Hire Me" (Desktop) */}
@@ -139,7 +140,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCVModal, onNavigate }) => 
                 onNavigate('connect');
               }}
               onMouseEnter={() => sound.playHover()}
-              className="hidden lg:block relative group px-5 py-2.5 rounded-full overflow-hidden text-[0.9375rem] font-mono font-semibold tracking-wider text-black whitespace-nowrap transition-all hover:scale-105 active:scale-95"
+              className="rotating-blue-hover hidden lg:block relative group px-5 py-2.5 rounded-full overflow-hidden text-[0.9375rem] font-mono font-semibold tracking-wider text-black whitespace-nowrap transition-all hover:scale-105 active:scale-95"
             >
               <div className="absolute inset-0 bg-gradient-to-r from-[#00F5FF] via-[#3D5AFE] to-[#7C4DFF] group-hover:brightness-110 transition-all" />
               <div className="absolute inset-0 bg-white/20 opacity-0 group-hover:opacity-100 transition-opacity" />
@@ -186,9 +187,9 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCVModal, onNavigate }) => 
                     onNavigate(link.id);
                     setMobileMenuOpen(false);
                   }}
-                  className={`flex items-center justify-between min-h-[48px] py-3 px-4 rounded-xl text-left font-space text-lg font-bold transition-all ${
+                  className={`rotating-blue-hover flex items-center justify-between min-h-[48px] py-3 px-4 rounded-xl text-left font-space text-lg font-bold transition-all ${
                     isActive
-                      ? 'bg-[#00F5FF]/15 text-[#00F5FF] border border-[#00F5FF]/40'
+                      ? 'rotating-blue-active bg-[#00F5FF]/15 text-[#00F5FF] border border-[#00F5FF]/40'
                       : 'text-slate-200 hover:text-[#00F5FF] hover:bg-white/5 border border-transparent hover:border-[#00F5FF]/20'
                   }`}
                 >
@@ -198,7 +199,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCVModal, onNavigate }) => 
               );
             })}
 
-            {/* Drawer Action Controls: Audio, CV.sh, HIRE ME */}
+            {/* Drawer Action Controls: Audio, Download Resume CV, HIRE ME */}
             <div className="grid grid-cols-2 gap-2.5 mt-3 pt-3 border-t border-white/10">
               <button
                 onClick={toggleSound}
@@ -223,10 +224,10 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCVModal, onNavigate }) => 
                   setMobileMenuOpen(false);
                   onOpenCVModal();
                 }}
-                className="min-h-[46px] flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl font-mono text-sm text-[#7C4DFF] bg-[#7C4DFF]/10 border border-[#7C4DFF]/35 hover:border-[#7C4DFF] transition-all"
+                className="rotating-blue-hover min-h-[46px] flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl font-mono text-xs sm:text-sm text-[#7C4DFF] hover:text-sky-400 bg-[#7C4DFF]/10 border border-[#7C4DFF]/35 hover:border-sky-400/50 transition-all text-center"
               >
-                <Terminal className="w-4 h-4" />
-                <span>CV.sh</span>
+                <Terminal className="w-4 h-4 shrink-0" />
+                <span>Download Resume CV</span>
               </button>
             </div>
 

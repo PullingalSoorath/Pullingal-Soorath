@@ -105,17 +105,19 @@ export const TimelineSection: React.FC = () => {
   ];
 
   return (
-    <section id="timeline" className="relative py-24 sm:py-32 overflow-hidden border-t border-white/5">
+    <section id="timeline" className="relative pt-24 sm:pt-28 pb-16 overflow-hidden border-t border-white/5">
       <div className="w-full px-6 sm:px-10 lg:px-14 xl:px-20 2xl:px-24 relative z-10">
         {/* Section Header */}
-        <div className="flex flex-col items-start mb-16">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#7C4DFF]/10 border border-[#7C4DFF]/30 text-sm font-mono tracking-widest text-[#7C4DFF] mb-4">
-            <span className="w-2 h-2 rounded-full bg-[#7C4DFF]" />
-            <span>04 // SYSTEM TRAJECTORY</span>
+        <div className="flex flex-col items-start mb-12">
+          <div className="flex flex-col items-start">
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#7C4DFF]/10 border border-[#7C4DFF]/30 text-sm font-mono tracking-widest text-[#7C4DFF] mb-4">
+              <span className="w-2 h-2 rounded-full bg-[#7C4DFF]" />
+              <span>02 // SYSTEM TRAJECTORY</span>
+            </div>
+            <h2 className="text-3xl sm:text-5xl font-extrabold font-orbitron text-white tracking-tight">
+              JOURNEY & <span className="text-[#00F5FF]">EDUCATION</span>
+            </h2>
           </div>
-          <h2 className="text-3xl sm:text-5xl font-extrabold font-orbitron text-white tracking-tight">
-            JOURNEY & <span className="text-[#00F5FF]">EDUCATION</span>
-          </h2>
           <p className="text-lg font-space text-slate-300 mt-3 max-w-3xl leading-relaxed">
             Verified academic milestones and professional software development sprints of Pullingal Soorath.
           </p>
@@ -139,9 +141,9 @@ export const TimelineSection: React.FC = () => {
                       setSelectedId(m.id);
                     }}
                     onMouseEnter={() => sound.playHover()}
-                    className={`flex items-start gap-4 p-4 rounded-2xl cursor-pointer transition-all ${
+                    className={`rotating-blue-hover flex items-start gap-4 p-4 rounded-2xl cursor-pointer transition-all ${
                       isSelected
-                        ? 'glass-panel border border-[#00F5FF]/50 bg-[#00F5FF]/5 shadow-[0_0_20px_rgba(0,245,255,0.15)] lg:translate-x-2'
+                        ? 'rotating-blue-active glass-panel border border-[#00F5FF]/50 bg-[#00F5FF]/5 shadow-[0_0_20px_rgba(0,245,255,0.15)] lg:translate-x-2'
                         : 'hover:bg-white/5 border border-transparent'
                     }`}
                   >

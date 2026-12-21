@@ -49,6 +49,44 @@ export const ProjectsSection: React.FC = () => {
       screenType: 'web',
     },
     {
+      id: 'optimuz-voice',
+      title: 'OPTIMUZ — The Live AI Companion',
+      subtitle: 'Real-Time Voice • Full-Duplex STT/TTS • Barge-In • Echo Shield',
+      category: 'AI Voice Companion',
+      badge: 'AI VOICE SYSTEM',
+      description:
+        'A J.A.R.V.I.S.-inspired real-time AI voice companion engineered for natural, hands-free conversation. Features full-duplex speech-to-text, pre-roll audio buffering, intelligent silence turn-taking, instant barge-in interruption, and acoustic echo loop prevention.',
+      fullOverview:
+        'OPTIMUZ is a custom-built, J.A.R.V.I.S.-inspired live AI voice companion designed to move beyond standard push-to-talk assistants. It listens continuously, understands full utterances before responding, stops talking immediately when interrupted, and stays protected against speaker-to-mic echo loops.',
+      architecturePoints: [
+        'Full-Duplex Voice Pipeline: Seamless real-time Speech-to-Text (STT) and Text-to-Speech (TTS) loop for natural conversation flow.',
+        'Pre-Roll Buffer & Silence Turn-Taking: Captures complete utterances without cutting off the beginning or middle of a sentence.',
+        'Instant Barge-In Interruption: Halts assistant playback immediately when the user speaks or taps to interrupt.',
+        'Acoustic Echo Loop Prevention: Combines hard mic gating during playback, a ~350ms cooldown window, and duplicate-word guards so the app never replies to its own voice.',
+        'Clean White-Label UI: Custom cyberpunk-inspired interface focused strictly on the OPTIMUZ companion identity.',
+      ],
+      metrics: [
+        { label: 'Live Voice & Barge-In', value: 'Full-Duplex' },
+        { label: 'VAD & Turn-Taking', value: 'Echo Shield' },
+        { label: 'Cooldown Gate', value: '~350ms' },
+        { label: 'Interface', value: 'Hands-Free' },
+      ],
+      tags: ['AI', 'VoiceCompanion', 'FullDuplex', 'STT/TTS', 'Barge-In'],
+      techStack: [
+        'Flutter',
+        'Dart',
+        'Full-Duplex STT/TTS',
+        'VAD & Pre-Roll Buffer',
+        'Barge-In',
+        'Echo Shield',
+        'AI Voice Pipeline',
+      ],
+      color: '#00F5FF',
+      githubUrl: 'https://github.com/PullingalSoorath',
+      liveUrl: 'https://github.com/PullingalSoorath',
+      screenType: 'ai',
+    },
+    {
       id: 'chat-app',
       title: 'Real-Time Chat Application',
       subtitle: 'Flutter • Firebase Ecosystem • REST APIs',
@@ -228,25 +266,28 @@ export const ProjectsSection: React.FC = () => {
   const filteredProjects = projects.filter((p) => {
     if (filter === 'all') return true;
     if (filter === 'enterprise') return p.id === 'thanusree-hms';
-    if (filter === 'realtime') return p.id === 'thanusree-hms' || p.id === 'chat-app' || p.id === 'ai-chat-bot';
+    if (filter === 'realtime')
+      return p.id === 'thanusree-hms' || p.id === 'optimuz-voice' || p.id === 'chat-app' || p.id === 'ai-chat-bot';
     if (filter === 'clone') return p.id === 'insta-clone' || p.id === 'youtube-clone';
     if (filter === 'game') return p.id === 'snake-game' || p.id === 'todo-app';
     return true;
   });
 
   return (
-    <section id="projects" className="relative py-24 sm:py-32 overflow-hidden border-t border-white/5">
+    <section id="projects" className="relative pt-24 sm:pt-28 pb-16 overflow-hidden border-t border-white/5">
       <div className="w-full px-6 sm:px-10 lg:px-14 xl:px-20 2xl:px-24 relative z-10">
         {/* Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
+        <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-6">
           <div>
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#00F5FF]/10 border border-[#00F5FF]/30 text-sm font-mono tracking-widest text-[#00F5FF] mb-4">
-              <span className="w-2 h-2 rounded-full bg-[#00F5FF]" />
-              <span>03 // PRODUCTION SHOWCASE</span>
+            <div className="flex flex-col items-start">
+              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#00F5FF]/10 border border-[#00F5FF]/30 text-sm font-mono tracking-widest text-[#00F5FF] mb-4">
+                <span className="w-2 h-2 rounded-full bg-[#00F5FF]" />
+                <span>05 // PRODUCTION SHOWCASE</span>
+              </div>
+              <h2 className="text-3xl sm:text-5xl font-extrabold font-orbitron text-white tracking-tight">
+                FEATURED <span className="text-[#00F5FF]">FLUTTER PROJECTS</span>
+              </h2>
             </div>
-            <h2 className="text-3xl sm:text-5xl font-extrabold font-orbitron text-white tracking-tight">
-              FEATURED <span className="text-[#00F5FF]">FLUTTER PROJECTS</span>
-            </h2>
             <p className="text-lg font-space text-slate-300 mt-3 max-w-3xl leading-relaxed">
               Authentic applications engineered by Pullingal Soorath during professional development and self-directed sprints.
             </p>
@@ -268,9 +309,9 @@ export const ProjectsSection: React.FC = () => {
                   setFilter(tab.id as typeof filter);
                 }}
                 onMouseEnter={() => sound.playHover()}
-                className={`px-4 py-2 rounded-xl text-sm font-mono whitespace-nowrap transition-all ${
+                className={`rotating-blue-hover px-4 py-2 rounded-xl text-sm font-mono whitespace-nowrap transition-all ${
                   filter === tab.id
-                    ? 'bg-[#00F5FF]/20 text-[#00F5FF] border border-[#00F5FF]/40 shadow-[0_0_12px_rgba(0,245,255,0.25)]'
+                    ? 'rotating-blue-active bg-[#00F5FF]/20 text-[#00F5FF] border border-[#00F5FF]/40 shadow-[0_0_12px_rgba(0,245,255,0.25)]'
                     : 'glass-panel text-slate-300 hover:text-white border border-white/10'
                 }`}
               >
@@ -283,15 +324,19 @@ export const ProjectsSection: React.FC = () => {
         {/* 3D Tilt Cards Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 items-stretch">
           {filteredProjects.map((project, idx) => (
-            <ProjectCard
+            <div
               key={project.id}
-              project={project}
-              index={idx}
-              onSelect={() => {
-                sound.playClick();
-                setSelectedProject(project);
-              }}
-            />
+              className="h-full"
+            >
+              <ProjectCard
+                project={project}
+                index={idx}
+                onSelect={() => {
+                  sound.playClick();
+                  setSelectedProject(project);
+                }}
+              />
+            </div>
           ))}
         </div>
       </div>
@@ -353,11 +398,27 @@ const ProjectCard: React.FC<{
             isHovered ? 'scale3d(1.02, 1.02, 1.02)' : 'scale3d(1, 1, 1)'
           }`,
           transition: isHovered
-            ? 'transform 0.1s ease-out'
-            : 'transform 0.5s cubic-bezier(0.16, 1, 0.3, 1)',
+            ? 'transform 0.1s ease-out, box-shadow 0.25s ease'
+            : 'transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease',
         }}
-        className="glass-panel rounded-3xl p-6 sm:p-7 border border-white/10 hover:border-[#00F5FF]/40 relative overflow-hidden h-full flex flex-col justify-between min-h-[420px] shadow-2xl transition-colors duration-300"
+        className={`relative rounded-3xl h-full ${
+          isHovered
+            ? 'shadow-[0_0_28px_rgba(0,245,255,0.32),0_25px_50px_-12px_rgba(0,0,0,0.65)]'
+            : 'shadow-2xl'
+        }`}
       >
+        {/* Rotating Blue Border */}
+        {isHovered && (
+          <div
+            aria-hidden="true"
+            className="selected-widget-orbit pointer-events-none absolute -inset-[2px] rounded-[26px] z-30"
+          />
+        )}
+        <div
+          className={`glass-panel rounded-3xl p-6 sm:p-7 border relative overflow-hidden h-full flex flex-col justify-between min-h-[420px] transition-colors duration-300 ${
+            isHovered ? 'border-[#00F5FF]/30' : 'border-white/10'
+          }`}
+        >
         {/* Dynamic Light Sheen on hover */}
         <div
           className="absolute inset-0 pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-300"
@@ -424,6 +485,7 @@ const ProjectCard: React.FC<{
             <span>INSPECT</span>
             <ArrowUpRight className="w-4 h-4" />
           </div>
+        </div>
         </div>
       </div>
     </div>
