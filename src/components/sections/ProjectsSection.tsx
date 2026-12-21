@@ -5,9 +5,49 @@ import { ArrowUpRight } from 'lucide-react';
 
 export const ProjectsSection: React.FC = () => {
   const [selectedProject, setSelectedProject] = useState<ProjectData | null>(null);
-  const [filter, setFilter] = useState<'all' | 'realtime' | 'clone' | 'game'>('all');
+  const [filter, setFilter] = useState<'all' | 'enterprise' | 'realtime' | 'clone' | 'game'>('all');
 
   const projects: ProjectData[] = [
+    {
+      id: 'thanusree-hms',
+      title: 'THANUSREE Hospital Management & POS Suite',
+      subtitle: 'Flutter • Web, Windows & Android • Firebase • GST Billing',
+      category: 'Enterprise Suite',
+      badge: 'FLAGSHIP PRODUCTION',
+      description:
+        'Cross-platform hospital billing, pharmacy POS, and inventory management suite deployed across Web, Windows Desktop, and Android (v1.1.2–v1.1.6). Features GST billing with custom items and advance payments, separate doctor prescription and diagnostic lab printouts, FEFO batch expiry alerts, loose-unit proportional pricing (g/ml/kg), role-based dashboards, OP queue & certificate editing, and dual Wi-Fi/GPS + rotating QR staff attendance.',
+      fullOverview:
+        'Engineered and deployed a complete end-to-end hospital management, pharmacy POS, and clinic operations suite across Web, Windows Desktop, and Android with OTA release versioning (v1.1.2–v1.1.6). Designed for fast counter billing, accurate FEFO inventory control, role-based staff security, print-ready clinical documentation, expense accounting, and verified attendance tracking.',
+      architecturePoints: [
+        'GST billing engine supporting custom line items, advance payments, discounts, and multi-mode settlement receipts',
+        'FEFO (First-Expired, First-Out) inventory sync with real-time batch expiry alerts and loose-unit proportional pricing (g / ml / kg)',
+        'Dedicated separate print layouts for doctor prescriptions (Rx) and diagnostic lab reports',
+        'OP queue workflow management and customizable medical certificate editor',
+        'Dual-verified staff attendance combining Wi-Fi / GPS geofencing with rotating QR codes',
+        'Role-based dashboards, daily expense tracking, financial summaries, and adaptive dark/light theme mode',
+      ],
+      metrics: [
+        { label: 'Web • Win • Android', value: '3 Platforms' },
+        { label: 'OTA Release', value: 'v1.1.6' },
+        { label: 'Inventory', value: 'FEFO Sync' },
+        { label: 'Attendance', value: 'GPS + QR' },
+      ],
+      tags: ['Flutter', 'HospitalPOS', 'CrossPlatform', 'Firebase'],
+      techStack: [
+        'Flutter',
+        'Dart',
+        'Firebase',
+        'Cloud Firestore',
+        'Windows Desktop',
+        'Web & Android',
+        'GST Billing',
+        'QR & GPS',
+      ],
+      color: '#10B981',
+      githubUrl: 'https://github.com/pullingalsoorath',
+      liveUrl: 'https://github.com/pullingalsoorath',
+      screenType: 'web',
+    },
     {
       id: 'chat-app',
       title: 'Real-Time Chat Application',
@@ -187,7 +227,8 @@ export const ProjectsSection: React.FC = () => {
 
   const filteredProjects = projects.filter((p) => {
     if (filter === 'all') return true;
-    if (filter === 'realtime') return p.id === 'chat-app' || p.id === 'ai-chat-bot';
+    if (filter === 'enterprise') return p.id === 'thanusree-hms';
+    if (filter === 'realtime') return p.id === 'thanusree-hms' || p.id === 'chat-app' || p.id === 'ai-chat-bot';
     if (filter === 'clone') return p.id === 'insta-clone' || p.id === 'youtube-clone';
     if (filter === 'game') return p.id === 'snake-game' || p.id === 'todo-app';
     return true;
@@ -195,18 +236,18 @@ export const ProjectsSection: React.FC = () => {
 
   return (
     <section id="projects" className="relative py-24 sm:py-32 overflow-hidden border-t border-white/5">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div className="w-full px-6 sm:px-10 lg:px-14 xl:px-20 2xl:px-24 relative z-10">
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
           <div>
-            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#00F5FF]/10 border border-[#00F5FF]/30 text-xs font-mono text-[#00F5FF] mb-3">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#00F5FF]" />
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#00F5FF]/10 border border-[#00F5FF]/30 text-sm font-mono tracking-widest text-[#00F5FF] mb-4">
+              <span className="w-2 h-2 rounded-full bg-[#00F5FF]" />
               <span>03 // PRODUCTION SHOWCASE</span>
             </div>
             <h2 className="text-3xl sm:text-5xl font-extrabold font-orbitron text-white tracking-tight">
               FEATURED <span className="text-[#00F5FF]">FLUTTER PROJECTS</span>
             </h2>
-            <p className="text-sm sm:text-base font-space text-slate-400 mt-2 max-w-2xl">
+            <p className="text-lg font-space text-slate-300 mt-3 max-w-3xl leading-relaxed">
               Authentic applications engineered by Pullingal Soorath during professional development and self-directed sprints.
             </p>
           </div>
@@ -215,6 +256,7 @@ export const ProjectsSection: React.FC = () => {
           <div className="flex items-center gap-2 overflow-x-auto pb-2 md:pb-0">
             {[
               { id: 'all', label: 'ALL PROJECTS' },
+              { id: 'enterprise', label: 'ENTERPRISE' },
               { id: 'realtime', label: 'REAL-TIME & AI' },
               { id: 'clone', label: 'HIGH-FIDELITY CLONES' },
               { id: 'game', label: 'GAMES & UTILITIES' },
@@ -226,10 +268,10 @@ export const ProjectsSection: React.FC = () => {
                   setFilter(tab.id as typeof filter);
                 }}
                 onMouseEnter={() => sound.playHover()}
-                className={`px-4 py-2 rounded-xl text-xs font-mono whitespace-nowrap transition-all ${
+                className={`px-4 py-2 rounded-xl text-sm font-mono whitespace-nowrap transition-all ${
                   filter === tab.id
                     ? 'bg-[#00F5FF]/20 text-[#00F5FF] border border-[#00F5FF]/40 shadow-[0_0_12px_rgba(0,245,255,0.25)]'
-                    : 'glass-panel text-slate-400 hover:text-white border border-white/10'
+                    : 'glass-panel text-slate-300 hover:text-white border border-white/10'
                 }`}
               >
                 {tab.label}
@@ -239,7 +281,7 @@ export const ProjectsSection: React.FC = () => {
         </div>
 
         {/* 3D Tilt Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
           {filteredProjects.map((project, idx) => (
             <ProjectCard
               key={project.id}
@@ -303,7 +345,7 @@ const ProjectCard: React.FC<{
       onMouseLeave={handleMouseLeave}
       onClick={onSelect}
       style={{ perspective: '1000px', transformStyle: 'preserve-3d' }}
-      className="cursor-pointer group select-none"
+      className="cursor-pointer group select-none h-full"
     >
       <div
         style={{
@@ -314,7 +356,7 @@ const ProjectCard: React.FC<{
             ? 'transform 0.1s ease-out'
             : 'transform 0.5s cubic-bezier(0.16, 1, 0.3, 1)',
         }}
-        className="glass-panel rounded-3xl p-6 border border-white/10 hover:border-[#00F5FF]/40 relative overflow-hidden flex flex-col justify-between min-h-[400px] shadow-2xl transition-colors duration-300"
+        className="glass-panel rounded-3xl p-6 sm:p-7 border border-white/10 hover:border-[#00F5FF]/40 relative overflow-hidden h-full flex flex-col justify-between min-h-[420px] shadow-2xl transition-colors duration-300"
       >
         {/* Dynamic Light Sheen on hover */}
         <div
@@ -326,9 +368,9 @@ const ProjectCard: React.FC<{
 
         {/* Card Header & Badges */}
         <div>
-          <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center justify-between gap-2 mb-4">
             <span
-              className="text-[10px] font-mono font-bold px-2.5 py-1 rounded-full uppercase tracking-wider"
+              className="text-xs font-mono font-bold px-3 py-1 rounded-full uppercase tracking-wider"
               style={{
                 backgroundColor: `${project.color}15`,
                 color: project.color,
@@ -337,50 +379,50 @@ const ProjectCard: React.FC<{
             >
               {project.badge}
             </span>
-            <span className="text-xs font-mono text-slate-500">0{index + 1} // SYS</span>
+            <span className="text-[13px] font-mono text-slate-400 shrink-0">0{index + 1} // SYS</span>
           </div>
 
-          <h3 className="text-xl font-bold font-orbitron text-white group-hover:text-[#00F5FF] transition-colors mb-1.5">
+          <h3 className="text-xl sm:text-[22px] font-bold font-orbitron text-white group-hover:text-[#00F5FF] transition-colors mb-2 leading-snug">
             {project.title}
           </h3>
-          <p className="text-xs font-space font-medium text-[#7C4DFF] mb-3">
+          <p className="text-[15px] font-space font-medium text-[#7C4DFF] mb-3">
             {project.subtitle}
           </p>
 
-          <p className="text-xs text-slate-300 font-sans leading-relaxed mb-4 line-clamp-3">
+          <p className="text-[15px] text-slate-200 font-sans leading-relaxed mb-5 line-clamp-3">
             {project.description}
           </p>
         </div>
 
         {/* Metrics Strip */}
-        <div className="grid grid-cols-2 gap-2 my-2">
+        <div className="grid grid-cols-2 gap-3 my-2">
           {project.metrics.slice(0, 2).map((m) => (
             <div
               key={m.label}
-              className="bg-[#05060A]/80 p-2 rounded-xl border border-white/5 text-center"
+              className="bg-[#05060A]/80 p-3 rounded-xl border border-white/5 text-center"
             >
-              <div className="font-orbitron font-bold text-xs text-white">{m.value}</div>
-              <div className="text-[9px] font-mono text-slate-400">{m.label}</div>
+              <div className="font-orbitron font-bold text-base sm:text-lg text-white">{m.value}</div>
+              <div className="text-xs font-mono text-slate-300 mt-0.5">{m.label}</div>
             </div>
           ))}
         </div>
 
         {/* Card Footer: Tags & Explore Prompt */}
-        <div className="pt-3 border-t border-white/10 flex items-center justify-between gap-2">
-          <div className="flex flex-wrap gap-1">
+        <div className="pt-4 mt-2 border-t border-white/10 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap gap-1.5">
             {project.tags.slice(0, 3).map((tag) => (
               <span
                 key={tag}
-                className="text-[9px] font-mono px-2 py-0.5 rounded-md bg-black/60 text-slate-300 border border-white/5"
+                className="text-[13px] font-mono px-2.5 py-0.5 rounded-md bg-black/60 text-slate-200 border border-white/5"
               >
                 #{tag}
               </span>
             ))}
           </div>
 
-          <div className="flex items-center gap-1 text-xs font-mono text-[#00F5FF] group-hover:translate-x-1 transition-transform">
+          <div className="flex items-center gap-1 text-sm font-mono font-semibold text-[#00F5FF] group-hover:translate-x-1 transition-transform shrink-0">
             <span>INSPECT</span>
-            <ArrowUpRight className="w-3.5 h-3.5" />
+            <ArrowUpRight className="w-4 h-4" />
           </div>
         </div>
       </div>

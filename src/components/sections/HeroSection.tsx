@@ -1,13 +1,15 @@
-import React from 'react';
-import { HeroViewport3D } from '../3d/HeroViewport3D';
+import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { sound } from '../audio/audioEngine';
 import {
   ArrowDown,
   Terminal,
-  Activity,
-  Code2,
   Cpu,
-  CheckCircle2,
+  MapPin,
+  Sparkles,
+  Layers,
+  Globe2,
+  ShieldCheck,
+  ChevronRight,
 } from 'lucide-react';
 
 interface HeroSectionProps {
@@ -15,124 +17,677 @@ interface HeroSectionProps {
   onNavigate: (sectionId: string) => void;
 }
 
+const TOTAL_FRAMES = 240; // 120 frames from assets/hero + 120 frames sampled from assets/hero2
+const SCROLL_HEIGHT_VH = 620; // Generous vertical scroll runway for smooth 240-frame playback
+
+const getFrameSrc = (index: number): string => {
+  const padded = String(index + 1).padStart(3, '0');
+  return `./hero/frame-${padded}.jpg`;
+};
+
+interface Chapter {
+  id: string;
+  code: string;
+  label: string;
+  status: string;
+  range: [number, number];
+  jumpTo: number;
+  eyebrow: string;
+  titleLine1: string;
+  titleLine2: string;
+  subtitle: string;
+  tags: string[];
+  icon: React.FC<{ className?: string }>;
+  showPrimaryCTAs?: boolean;
+}
+
+const CHAPTERS: Chapter[] = [
+  {
+    id: 'intro',
+    code: '01',
+    label: 'ENTRY',
+    status: 'INITIALIZING VAULT',
+    range: [0, 0.19],
+    jumpTo: 0,
+    eyebrow: 'FLUTTER DEVELOPER • UI/UX • WEB DESIGNER',
+    titleLine1: 'PULLINGAL',
+    titleLine2: 'SOORATH',
+    subtitle:
+      'Self-taught software engineer crafting high-performance Flutter apps, reactive architectures, and cinematic digital experiences.',
+    tags: ['Thirupuram, Kerala', 'Flutter & Dart', 'Available for Roles'],
+    icon: Sparkles,
+    showPrimaryCTAs: true,
+  },
+  {
+    id: 'engineering',
+    code: '02',
+    label: 'ENGINE',
+    status: 'APPROACHING CORE',
+    range: [0.19, 0.38],
+    jumpTo: 0.28,
+    eyebrow: '01 // ENGINEERING PRECISION',
+    titleLine1: '60FPS NATIVE',
+    titleLine2: 'ARCHITECTURES',
+    subtitle:
+      'Built on clean modular patterns, reactive BLoC & Provider state pipelines, and resilient offline-first storage engineered for scale.',
+    tags: ['BLoC / Provider', 'Clean Architecture', 'SQFlite & REST'],
+    icon: Cpu,
+  },
+  {
+    id: 'lock',
+    code: '03',
+    label: 'LOCK',
+    status: 'ENGAGING HANDLE',
+    range: [0.38, 0.56],
+    jumpTo: 0.47,
+    eyebrow: '02 // DESIGN & SYSTEMS',
+    titleLine1: 'WHERE CODE',
+    titleLine2: 'MEETS MOTION',
+    subtitle:
+      'Real-time Firebase backends paired with fluid micro-interactions, glassmorphic dark UI systems, and human-centered product design.',
+    tags: ['Firebase Realtime', 'UI/UX Prototyping', 'Motion Design'],
+    icon: Layers,
+  },
+  {
+    id: 'universe',
+    code: '04',
+    label: 'ARCHIVE',
+    status: 'VAULT UNLOCKED',
+    range: [0.56, 0.78],
+    jumpTo: 0.67,
+    eyebrow: '03 // ACCESS GRANTED',
+    titleLine1: 'EXPLORE THE',
+    titleLine2: 'PORTFOLIO',
+    subtitle:
+      'Step inside the archive — discover shipped mobile applications, interactive web experiments, and my complete engineering journey.',
+    tags: ['7+ Shipped Apps', 'Live Demos', 'Open to Collaborate'],
+    icon: ShieldCheck,
+  },
+  {
+    id: 'horizon',
+    code: '05',
+    label: 'HORIZON',
+    status: 'ACCESS GRANTED',
+    range: [0.78, 1.01],
+    jumpTo: 1.0,
+    eyebrow: '04 // BEYOND BOUNDARIES',
+    titleLine1: "I'M THINKING FOR",
+    titleLine2: 'OUR FUTURE WORLD',
+    subtitle:
+      'Driven by endless curiosity — exploring AI, robotics, future innovations, and the knowledge beyond our world to build what comes next.',
+    tags: ['Cross-Platform', 'Cloud Connected', 'High Performance'],
+    icon: Globe2,
+    showPrimaryCTAs: true,
+  },
+];
+
+// Smooth ease-in-out curve for chapter opacity & motion
+function getChapterState(
+  progress: number,
+  range: [number, number],
+  isFirst: boolean,
+  isLast: boolean
+) {
+  const [start, end] = range;
+  const fadeZone = 0.045;
+
+  let opacity = 0;
+  let translateY = 26;
+  let scale = 0.975;
+
+  if (progress >= start && progress <= end) {
+    if (!isFirst && progress < start + fadeZone) {
+      const t = (progress - start) / fadeZone;
+      opacity = t;
+      translateY = (1 - t) * 26;
+      scale = 0.975 + t * 0.025;
+    } else if (!isLast && progress > end - fadeZone) {
+      const t = (end - progress) / fadeZone;
+      opacity = t;
+      translateY = -(1 - t) * 22;
+      scale = 0.985 + t * 0.015;
+    } else {
+      opacity = 1;
+      translateY = 0;
+      scale = 1;
+    }
+  }
+
+  return {
+    opacity: Math.max(0, Math.min(1, opacity)),
+    translateY,
+    scale,
+  };
+}
+
 export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenCVModal, onNavigate }) => {
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const framesRef = useRef<(HTMLImageElement | null)[]>(new Array(TOTAL_FRAMES).fill(null));
+  const loadedFlagsRef = useRef<boolean[]>(new Array(TOTAL_FRAMES).fill(false));
+  const lastDrawnIndexRef = useRef<number>(-1);
+  const targetProgressRef = useRef<number>(0);
+  const smoothProgressRef = useRef<number>(0);
+  const rafRef = useRef<number | null>(null);
+
+  const [progress, setProgress] = useState(0);
+  const [loadedCount, setLoadedCount] = useState(0);
+  const [firstFrameReady, setFirstFrameReady] = useState(false);
+
+  // Draw frame onto canvas using object-fit: cover math
+  const drawFrame = useCallback((frameIndex: number) => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    let img = framesRef.current[frameIndex];
+    if (!img || !loadedFlagsRef.current[frameIndex]) {
+      let nearest: HTMLImageElement | null = null;
+      let minDist = Infinity;
+      for (let i = 0; i < TOTAL_FRAMES; i++) {
+        if (loadedFlagsRef.current[i] && framesRef.current[i]) {
+          const dist = Math.abs(i - frameIndex);
+          if (dist < minDist) {
+            minDist = dist;
+            nearest = framesRef.current[i];
+          }
+        }
+      }
+      img = nearest;
+    }
+
+    if (!img) return;
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const width = canvas.clientWidth;
+    const height = canvas.clientHeight;
+    if (width === 0 || height === 0) return;
+
+    const targetW = Math.floor(width * dpr);
+    const targetH = Math.floor(height * dpr);
+    if (canvas.width !== targetW || canvas.height !== targetH) {
+      canvas.width = targetW;
+      canvas.height = targetH;
+    }
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const imgRatio = img.naturalWidth / img.naturalHeight;
+    const canvasRatio = width / height;
+    let drawW: number;
+    let drawH: number;
+    let offsetX: number;
+    let offsetY: number;
+
+    if (canvasRatio > imgRatio) {
+      drawW = width;
+      drawH = width / imgRatio;
+      offsetX = 0;
+      offsetY = (height - drawH) * 0.5;
+    } else {
+      drawH = height;
+      drawW = height * imgRatio;
+      // Keep subject/horizon well framed across portrait and widescreen displays
+      const horizontalAnchor = width < 768 ? 0.65 : 0.52;
+      offsetX = (width - drawW) * horizontalAnchor;
+      offsetY = 0;
+    }
+
+    ctx.clearRect(0, 0, width, height);
+    ctx.drawImage(img, offsetX, offsetY, drawW, drawH);
+    lastDrawnIndexRef.current = frameIndex;
+  }, []);
+
+  // Progressive frame preloader: Frame 1 -> Keyframes -> Remaining frames in parallel batches
+  useEffect(() => {
+    let cancelled = false;
+    let loadedTotal = 0;
+
+    const loadSingleFrame = (index: number): Promise<void> => {
+      return new Promise((resolve) => {
+        if (cancelled || loadedFlagsRef.current[index]) {
+          resolve();
+          return;
+        }
+        const img = new Image();
+        img.decoding = 'async';
+        img.onload = () => {
+          if (cancelled) return;
+          framesRef.current[index] = img;
+          loadedFlagsRef.current[index] = true;
+          loadedTotal += 1;
+          setLoadedCount(loadedTotal);
+
+          if (index === 0) {
+            setFirstFrameReady(true);
+            drawFrame(0);
+          } else {
+            const currentIdx = Math.min(
+              TOTAL_FRAMES - 1,
+              Math.max(0, Math.round(smoothProgressRef.current * (TOTAL_FRAMES - 1)))
+            );
+            if (Math.abs(currentIdx - index) <= 3) {
+              drawFrame(currentIdx);
+            }
+          }
+          resolve();
+        };
+        img.onerror = () => {
+          resolve();
+        };
+        img.src = getFrameSrc(index);
+      });
+    };
+
+    const runPreload = async () => {
+      // 1. Eager first frame
+      await loadSingleFrame(0);
+      if (cancelled) return;
+
+      // 2. Coarse keyframes across the full 240-frame arc (every 8th frame)
+      const keyframes: number[] = [];
+      for (let i = 8; i < TOTAL_FRAMES; i += 8) keyframes.push(i);
+      keyframes.push(119, 120, TOTAL_FRAMES - 1);
+      await Promise.all(keyframes.map((i) => loadSingleFrame(i)));
+      if (cancelled) return;
+
+      // 3. Remaining frames in smooth batches of 10
+      const remaining: number[] = [];
+      for (let i = 0; i < TOTAL_FRAMES; i++) {
+        if (!loadedFlagsRef.current[i]) remaining.push(i);
+      }
+
+      const batchSize = 10;
+      for (let i = 0; i < remaining.length; i += batchSize) {
+        if (cancelled) break;
+        const batch = remaining.slice(i, i + batchSize);
+        await Promise.all(batch.map((idx) => loadSingleFrame(idx)));
+      }
+    };
+
+    runPreload();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [drawFrame]);
+
+  // Scroll listener + smooth LERP render loop
+  useEffect(() => {
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const updateTargetFromScroll = () => {
+      const section = sectionRef.current;
+      if (!section) return;
+      const rect = section.getBoundingClientRect();
+      const totalScrollable = Math.max(1, section.offsetHeight - window.innerHeight);
+      const raw = -rect.top / totalScrollable;
+      targetProgressRef.current = Math.max(0, Math.min(1, raw));
+    };
+
+    const onResize = () => {
+      updateTargetFromScroll();
+      const idx = Math.min(
+        TOTAL_FRAMES - 1,
+        Math.max(0, Math.round(smoothProgressRef.current * (TOTAL_FRAMES - 1)))
+      );
+      drawFrame(idx);
+    };
+
+    let lastReportedProgress = -1;
+
+    const tick = () => {
+      const target = targetProgressRef.current;
+      const current = smoothProgressRef.current;
+      const lerpFactor = prefersReducedMotion ? 1 : 0.1;
+      const next = current + (target - current) * lerpFactor;
+      smoothProgressRef.current = Math.abs(target - next) < 0.0004 ? target : next;
+
+      const frameIdx = Math.min(
+        TOTAL_FRAMES - 1,
+        Math.max(0, Math.round(smoothProgressRef.current * (TOTAL_FRAMES - 1)))
+      );
+
+      if (frameIdx !== lastDrawnIndexRef.current) {
+        drawFrame(frameIdx);
+      }
+
+      if (Math.abs(smoothProgressRef.current - lastReportedProgress) > 0.0018) {
+        lastReportedProgress = smoothProgressRef.current;
+        setProgress(smoothProgressRef.current);
+      }
+
+      rafRef.current = window.requestAnimationFrame(tick);
+    };
+
+    updateTargetFromScroll();
+    window.addEventListener('scroll', updateTargetFromScroll, { passive: true });
+    window.addEventListener('resize', onResize, { passive: true });
+    rafRef.current = window.requestAnimationFrame(tick);
+
+    return () => {
+      window.removeEventListener('scroll', updateTargetFromScroll);
+      window.removeEventListener('resize', onResize);
+      if (rafRef.current !== null) window.cancelAnimationFrame(rafRef.current);
+    };
+  }, [drawFrame]);
+
+  const jumpToProgress = (targetP: number) => {
+    const section = sectionRef.current;
+    if (!section) return;
+    sound.playClick();
+    const totalScrollable = Math.max(0, section.offsetHeight - window.innerHeight);
+    const sectionTop = section.getBoundingClientRect().top + window.scrollY;
+    window.scrollTo({
+      top: sectionTop + totalScrollable * targetP,
+      behavior: 'smooth',
+    });
+  };
+
+  const currentFrame = Math.min(
+    TOTAL_FRAMES,
+    Math.max(1, Math.round(progress * (TOTAL_FRAMES - 1)) + 1)
+  );
+  const activeChapterIndex = CHAPTERS.findIndex(
+    (c, idx) =>
+      progress >= c.range[0] &&
+      (progress < c.range[1] || idx === CHAPTERS.length - 1)
+  );
+  const activeChapter = CHAPTERS[Math.max(0, activeChapterIndex)];
+  const loadPercent = Math.round((loadedCount / TOTAL_FRAMES) * 100);
+  const isFullyLoaded = loadedCount >= TOTAL_FRAMES;
+
   return (
     <section
       id="hero"
-      className="relative min-h-screen pt-28 pb-16 flex flex-col justify-center overflow-hidden"
+      ref={sectionRef}
+      className="relative w-full bg-[#05060A]"
+      style={{ height: `${SCROLL_HEIGHT_VH}vh` }}
     >
-      {/* Background glow orbs */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-[#00F5FF]/10 blur-[140px] pointer-events-none rounded-full" />
-      <div className="absolute top-1/3 right-10 w-[400px] h-[400px] bg-[#7C4DFF]/15 blur-[120px] pointer-events-none rounded-full" />
+      {/* Sticky Full-Viewport Stage */}
+      <div className="sticky top-0 h-screen w-full overflow-hidden bg-[#05060A]">
+        {/* Instant CSS fallback frame while canvas initializes */}
+        <img
+          src={getFrameSrc(0)}
+          alt=""
+          aria-hidden="true"
+          className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-500 ${
+            firstFrameReady ? 'opacity-0 pointer-events-none' : 'opacity-100'
+          }`}
+          style={{ objectPosition: '58% center' }}
+        />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full z-10">
-        {/* Top Header Banner: Spans Full Container Width, NEVER Overlapped by Phone/Tablet */}
-        <div className="mb-6 lg:mb-8 text-left z-20 relative">
-          {/* Super-Title Pill */}
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-900/80 border border-[#00F5FF]/30 w-fit mb-4 shadow-[0_0_15px_rgba(0,245,255,0.15)]">
-            <span className="w-2 h-2 rounded-full bg-[#00F5FF] animate-ping" />
-            <span className="text-xs font-mono font-medium tracking-widest text-[#00F5FF] uppercase">
-              FLUTTER DEVELOPER &bull; UI/UX DESIGNER &bull; WEB DESIGNER
-            </span>
+        {/* High-FPS Full-Bleed Scroll-Scrubbed Canvas */}
+        <canvas
+          ref={canvasRef}
+          className="absolute inset-0 w-full h-full block"
+          style={{
+            transform: `scale(${1 + progress * 0.03})`,
+            transformOrigin: 'center center',
+            willChange: 'transform',
+          }}
+        />
+
+        {/* Wide Left Gradient Scrim for Crisp Readability Over Both Vault & Bright Sunrise Frames */}
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            background:
+              'linear-gradient(90deg, rgba(5,6,10,0.88) 0%, rgba(5,6,10,0.62) 34%, rgba(5,6,10,0.16) 62%, rgba(5,6,10,0.34) 100%)',
+          }}
+        />
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            background:
+              'linear-gradient(180deg, rgba(5,6,10,0.65) 0%, rgba(5,6,10,0.0) 18%, rgba(5,6,10,0.0) 76%, rgba(5,6,10,0.92) 100%)',
+          }}
+        />
+        {/* Subtle Cyan Reactive Glow Pulse */}
+        <div
+          className="absolute inset-0 pointer-events-none transition-opacity duration-300"
+          style={{
+            background:
+              'radial-gradient(circle at 55% 50%, rgba(0,245,255,0.12) 0%, rgba(0,245,255,0.0) 55%)',
+            opacity: 0.25 + Math.sin(progress * Math.PI) * 0.5,
+          }}
+        />
+
+        {/* Subtle Scanline Texture */}
+        <div className="absolute inset-0 scanlines opacity-15 pointer-events-none" />
+
+        {/* Wide Full-Screen Overlay Container (Edge-to-Edge with Generous Padding) */}
+        <div className="relative z-20 h-full w-full px-6 sm:px-10 lg:px-14 xl:px-20 2xl:px-24 flex items-center">
+          <div className="relative w-full max-w-3xl xl:max-w-4xl pr-0 md:pr-24">
+            {CHAPTERS.map((chapter, idx) => {
+              const Icon = chapter.icon;
+              const isFirst = idx === 0;
+              const isLast = idx === CHAPTERS.length - 1;
+              const { opacity, translateY, scale } = getChapterState(
+                progress,
+                chapter.range,
+                isFirst,
+                isLast
+              );
+              const isInteractive = opacity > 0.35;
+
+              return (
+                <div
+                  key={chapter.id}
+                  className={`${
+                    isFirst ? 'relative' : 'absolute inset-x-0 top-1/2 -translate-y-1/2'
+                  } will-change-transform`}
+                  style={{
+                    opacity,
+                    transform: isFirst
+                      ? `translate3d(0, ${translateY}px, 0) scale(${scale})`
+                      : `translate3d(0, calc(-50% + ${translateY}px), 0) scale(${scale})`,
+                    pointerEvents: isInteractive ? 'auto' : 'none',
+                  }}
+                >
+                  {/* Eyebrow Pill */}
+                  <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-slate-950/75 backdrop-blur-md border border-[#00F5FF]/35 mb-5 shadow-[0_0_22px_rgba(0,245,255,0.2)]">
+                    <Icon className="w-3.5 h-3.5 text-[#00F5FF]" />
+                    <span className="text-xs sm:text-sm font-mono font-semibold tracking-[0.2em] text-[#00F5FF] uppercase">
+                      {chapter.eyebrow}
+                    </span>
+                  </div>
+
+                  {/* Bold Widescreen Typography */}
+                  {isFirst ? (
+                    <h1 className="text-4xl sm:text-6xl lg:text-7xl xl:text-8xl font-extrabold font-orbitron tracking-tight leading-[1.02] mb-5">
+                      <span className="block text-transparent bg-clip-text bg-gradient-to-r from-white via-slate-100 to-slate-300">
+                        {chapter.titleLine1}
+                      </span>
+                      <span className="block text-[#00F5FF] text-glow-cyan mt-1">
+                        {chapter.titleLine2}
+                      </span>
+                    </h1>
+                  ) : (
+                    <h2
+                      className={`${
+                        chapter.titleLine2.length > 14
+                          ? 'text-3xl sm:text-4xl lg:text-5xl xl:text-6xl'
+                          : 'text-3xl sm:text-5xl lg:text-6xl xl:text-7xl'
+                      } font-extrabold font-orbitron tracking-tight leading-[1.06] mb-5`}
+                    >
+                      <span className="block text-transparent bg-clip-text bg-gradient-to-r from-white via-slate-100 to-slate-300">
+                        {chapter.titleLine1}
+                      </span>
+                      <span className="block text-[#00F5FF] text-glow-cyan mt-1">
+                        {chapter.titleLine2}
+                      </span>
+                    </h2>
+                  )}
+
+                  {/* Narrative Subtitle */}
+                  <p className="text-sm sm:text-base lg:text-lg xl:text-xl text-slate-200/95 font-space leading-relaxed max-w-2xl mb-6 drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)]">
+                    {chapter.subtitle}
+                  </p>
+
+                  {/* Feature Tags */}
+                  <div className="flex flex-wrap items-center gap-2.5 mb-7">
+                    {chapter.tags.map((tag) => (
+                      <span
+                        key={tag}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-slate-950/70 backdrop-blur-md border border-white/15 text-xs sm:text-[13px] font-mono text-slate-200 tracking-wide"
+                      >
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#00F5FF]" />
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+
+                  {/* Primary Action Buttons on Intro & Final Chapter */}
+                  {chapter.showPrimaryCTAs && (
+                    <div className="flex flex-wrap items-center gap-4">
+                      <button
+                        onClick={() => {
+                          sound.playClick();
+                          onNavigate('projects');
+                        }}
+                        onMouseEnter={() => sound.playHover()}
+                        className="group relative px-7 py-3.5 rounded-xl font-mono text-xs font-bold tracking-wider text-black overflow-hidden transition-all duration-300 hover:scale-105 active:scale-95 shadow-[0_0_28px_rgba(0,245,255,0.42)] cursor-pointer"
+                      >
+                        <div className="absolute inset-0 bg-gradient-to-r from-[#00F5FF] via-[#3D5AFE] to-[#7C4DFF] group-hover:brightness-110" />
+                        <span className="relative z-10 flex items-center gap-2">
+                          <Cpu className="w-4 h-4 text-black" />
+                          <span>EXPLORE FLUTTER APPS</span>
+                          <ChevronRight className="w-3.5 h-3.5 text-black transition-transform group-hover:translate-x-0.5" />
+                        </span>
+                      </button>
+
+                      <button
+                        onClick={() => {
+                          sound.playClick();
+                          onOpenCVModal();
+                        }}
+                        onMouseEnter={() => sound.playHover()}
+                        className="px-7 py-3.5 rounded-xl glass-panel font-mono text-xs font-bold tracking-wider text-slate-100 border border-white/25 hover:border-[#00F5FF]/70 hover:text-[#00F5FF] transition-all flex items-center gap-2 group shadow-lg cursor-pointer"
+                      >
+                        <Terminal className="w-4 h-4 text-[#00F5FF] group-hover:animate-pulse" />
+                        <span>DOWNLOAD RESUME CV</span>
+                      </button>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </div>
-
-          {/* Headline: PULLINGAL SOORATH in a Single Line at the Top */}
-          <h1 className="text-2xl xs:text-3xl sm:text-5xl md:text-6xl lg:text-5xl xl:text-6xl 2xl:text-7xl font-extrabold font-orbitron tracking-tight text-white mb-3 leading-tight sm:whitespace-nowrap">
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-white via-slate-100 to-slate-300 mr-2 sm:mr-4">
-              PULLINGAL
-            </span>
-            <span className="text-[#00F5FF] text-glow-cyan">
-              SOORATH
-            </span>
-          </h1>
-
-          {/* Subhead with Rich Detail */}
-          <p className="text-base sm:text-lg md:text-xl font-space font-medium text-slate-300 flex items-center gap-2 flex-wrap">
-            <span className="text-[#00F5FF]">Flutter Developer</span>
-            <span className="text-slate-600">•</span>
-            <span className="text-[#7C4DFF]">UI/UX Designer</span>
-            <span className="text-slate-600">•</span>
-            <span className="text-emerald-400">Web Designer</span>
-          </p>
         </div>
 
-        {/* 2-Column Grid: Left for Bio + CTAs, Right for Interactive Smartphone & 3D View */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-6 items-start">
-          {/* Left Column: Bio Paragraph & Action Hub */}
-          <div className="lg:col-span-5 flex flex-col justify-start z-20">
-            <p className="text-sm sm:text-base text-slate-400 font-sans max-w-xl mb-8 leading-relaxed">
-              Passionate software engineer skilled in Flutter framework design, reactive state pipelines (BLoC / Provider),
-              Firebase, and high-fidelity interface design. Successfully transitioned from a non-IT background to high-performance
-              mobile development through strong adaptability, rapid problem solving, and relentless self-learning.
-            </p>
-
-            {/* Action Hub */}
-            <div className="flex flex-wrap items-center gap-4 mb-8">
+        {/* Right-Edge Interactive Chapter Navigation Rail */}
+        <div className="hidden md:flex flex-col items-end gap-4 absolute right-6 sm:right-8 lg:right-12 xl:right-14 top-1/2 -translate-y-1/2 z-30">
+          {CHAPTERS.map((chapter, idx) => {
+            const isActive = idx === Math.max(0, activeChapterIndex);
+            return (
               <button
-                onClick={() => {
-                  sound.playClick();
-                  onNavigate('projects');
-                }}
+                key={chapter.id}
+                onClick={() => jumpToProgress(chapter.jumpTo)}
                 onMouseEnter={() => sound.playHover()}
-                className="group relative px-6 py-3.5 rounded-xl font-mono text-xs font-bold tracking-wider text-black overflow-hidden transition-all duration-300 hover:scale-105 active:scale-95 shadow-[0_0_25px_rgba(0,245,255,0.4)]"
+                className="group flex items-center gap-3 cursor-pointer"
+                aria-label={`Jump to ${chapter.label}`}
               >
-                <div className="absolute inset-0 bg-gradient-to-r from-[#00F5FF] via-[#3D5AFE] to-[#7C4DFF] group-hover:brightness-110" />
-                <span className="relative z-10 flex items-center gap-2">
-                  <Cpu className="w-4 h-4 text-black" />
-                  <span>EXPLORE FLUTTER APPS</span>
+                <span
+                  className={`font-mono text-xs tracking-[0.2em] transition-all duration-300 ${
+                    isActive
+                      ? 'text-[#00F5FF] opacity-100 translate-x-0'
+                      : 'text-slate-300 opacity-0 group-hover:opacity-100 translate-x-2 group-hover:translate-x-0'
+                  }`}
+                >
+                  {chapter.code} &bull; {chapter.label}
                 </span>
+                <span
+                  className={`block rounded-full transition-all duration-300 ${
+                    isActive
+                      ? 'w-2.5 h-8 bg-[#00F5FF] shadow-[0_0_14px_rgba(0,245,255,0.9)]'
+                      : 'w-2 h-2 bg-white/35 group-hover:bg-[#00F5FF]/85 group-hover:scale-125'
+                  }`}
+                />
               </button>
+            );
+          })}
+        </div>
 
-              <button
-                onClick={() => {
-                  sound.playClick();
-                  onOpenCVModal();
-                }}
-                onMouseEnter={() => sound.playHover()}
-                className="px-6 py-3.5 rounded-xl glass-panel font-mono text-xs font-bold tracking-wider text-slate-200 border border-white/15 hover:border-[#7C4DFF]/60 hover:text-[#7C4DFF] transition-all flex items-center gap-2 group shadow-lg"
-              >
-                <Terminal className="w-4 h-4 text-[#7C4DFF] group-hover:animate-pulse" />
-                <span>DOWNLOAD RESUME CV</span>
-              </button>
+        {/* Wide Edge-to-Edge Bottom HUD Telemetry Strip & Scroll Cue */}
+        <div className="absolute inset-x-0 bottom-0 z-30 px-6 sm:px-10 lg:px-14 xl:px-20 2xl:px-24 pb-6 pt-10 pointer-events-none">
+          <div className="w-full flex flex-wrap items-end justify-between gap-4">
+            {/* Left Telemetry */}
+            <div className="flex flex-col gap-1.5 font-mono text-xs text-slate-300/95">
+              <div className="flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-[#00F5FF] animate-pulse" />
+                <span className="text-[#00F5FF] tracking-[0.18em] font-semibold">
+                  {activeChapter.status}
+                </span>
+              </div>
+              <div className="flex items-center gap-3 text-slate-300/80">
+                <span className="hidden sm:inline-flex items-center gap-1">
+                  <MapPin className="w-3 h-3 text-[#7C4DFF]" />
+                  Thirupuram, Trivandrum
+                </span>
+                <span className="hidden sm:inline text-slate-500">|</span>
+                <span>
+                  FRAME {String(currentFrame).padStart(3, '0')} / {TOTAL_FRAMES}
+                </span>
+                <span className="text-slate-500">|</span>
+                <span className="text-white">{Math.round(progress * 100)}%</span>
+              </div>
+            </div>
 
-              <button
-                onClick={() => {
-                  sound.playClick();
-                  onNavigate('about');
-                }}
-                onMouseEnter={() => sound.playHover()}
-                className="p-3.5 rounded-xl glass-panel text-slate-400 hover:text-[#00F5FF] border border-white/10 hover:border-[#00F5FF]/40 transition-all"
-                title="Scroll Down to Core Identity"
-              >
-                <ArrowDown className="w-4 h-4 animate-bounce" />
-              </button>
+            {/* Center Scroll Prompt */}
+            <button
+              onClick={() =>
+                progress < 0.96 ? jumpToProgress(Math.min(1, progress + 0.22)) : onNavigate('smartphone')
+              }
+              className="pointer-events-auto flex flex-col items-center gap-1.5 text-slate-200 hover:text-[#00F5FF] transition-colors cursor-pointer group"
+              style={{
+                opacity: 0.95,
+              }}
+            >
+              <span className="font-mono text-xs tracking-[0.25em] uppercase drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)]">
+                {progress < 0.96 ? 'Scroll to Complete Sequence' : 'Scroll Again to Enter'}
+              </span>
+              <div className="w-5 h-8 rounded-full border border-white/35 group-hover:border-[#00F5FF]/75 flex items-start justify-center p-1 bg-slate-950/35 backdrop-blur-sm">
+                <ArrowDown className="w-3 h-3 text-[#00F5FF] animate-bounce" />
+              </div>
+            </button>
+
+            {/* Right Status / Frame Preload Progress */}
+            <div className="hidden sm:flex flex-col items-end gap-1.5 font-mono text-xs text-slate-300/85">
+              {!isFullyLoaded ? (
+                <div className="flex items-center gap-2">
+                  <span className="tracking-widest text-slate-200">
+                    BUFFERING {loadPercent}%
+                  </span>
+                  <div className="w-24 h-1 rounded-full bg-white/15 overflow-hidden">
+                    <div
+                      className="h-full bg-[#00F5FF] transition-all duration-200"
+                      style={{ width: `${loadPercent}%` }}
+                    />
+                  </div>
+                </div>
+              ) : (
+                <span className="tracking-[0.18em] text-emerald-400 flex items-center gap-1.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                  {TOTAL_FRAMES} FRAMES SYNCED
+                </span>
+              )}
+              <span className="tracking-[0.14em] text-slate-400">
+                CHAPTER {activeChapter.code} OF 05
+              </span>
             </div>
           </div>
 
-          {/* Right Column: Interactive 3D Hologram Monolith & Smart Phone View */}
-          <div className="lg:col-span-7 relative flex items-center justify-center">
-            <HeroViewport3D onOpenCVModal={onOpenCVModal} />
+          {/* Full-Width Glowing Cyan-to-Violet Progress Bar */}
+          <div className="w-full mt-4 h-[2px] bg-white/15 rounded-full overflow-hidden">
+            <div
+              className="h-full bg-gradient-to-r from-[#00F5FF] via-[#3D5AFE] to-[#7C4DFF] shadow-[0_0_12px_rgba(0,245,255,0.85)]"
+              style={{ width: `${Math.max(2, progress * 100)}%` }}
+            />
           </div>
-        </div>
-      </div>
-
-      {/* Floating System Coordinates Strip */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full mt-12 pt-6 border-t border-white/5 flex flex-wrap items-center justify-between gap-4 text-xs font-mono text-slate-400">
-        <div className="flex items-center gap-4 flex-wrap">
-          <span className="flex items-center gap-1.5 text-slate-300">
-            <Activity className="w-3.5 h-3.5 text-[#00F5FF]" />
-            <span>GEO-NODE: Thirupuram, Trivandrum, Kerala, India</span>
-          </span>
-          <span className="text-slate-600 hidden sm:inline">|</span>
-          <span className="flex items-center gap-1.5 text-slate-300">
-            <Code2 className="w-3.5 h-3.5 text-[#7C4DFF]" />
-            <span>STACK: Flutter &bull; Dart &bull; Firebase &bull; BLoC &bull; SQFlite</span>
-          </span>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-          <span className="text-emerald-400">SMART PHONE VIEW &bull; LIVE SIMULATION</span>
         </div>
       </div>
     </section>

@@ -38,23 +38,23 @@ export const NeonPortrait: React.FC<NeonPortraitProps> = ({
   return (
     <div className={`relative flex flex-col items-center ${className}`}>
       {/* Interactive Variant Toggle Pill */}
-      <div className="flex items-center gap-1.5 p-1 mb-4 rounded-full bg-slate-900/80 border border-white/10 backdrop-blur-md text-[11px] font-mono z-20">
+      <div className="flex items-center gap-1.5 p-1.5 mb-5 rounded-full bg-slate-900/80 border border-white/10 backdrop-blur-md text-sm font-mono z-20">
         <button
           onClick={() => setVariant('card')}
-          className={`px-3 py-1 rounded-full transition-all ${
+          className={`px-4 py-2 rounded-full transition-all ${
             variant === 'card'
               ? 'bg-gradient-to-r from-[#00F5FF]/20 to-[#FF0080]/20 text-white border border-[#00F5FF]/50 shadow-[0_0_12px_rgba(0,245,255,0.25)]'
-              : 'text-slate-400 hover:text-white'
+              : 'text-slate-300 hover:text-white'
           }`}
         >
           Option A: Cyber Card
         </button>
         <button
           onClick={() => setVariant('frameless')}
-          className={`px-3 py-1 rounded-full transition-all ${
+          className={`px-4 py-2 rounded-full transition-all ${
             variant === 'frameless'
               ? 'bg-gradient-to-r from-[#00F5FF]/20 to-[#FF0080]/20 text-white border border-[#FF0080]/50 shadow-[0_0_12px_rgba(255,0,128,0.25)]'
-              : 'text-slate-400 hover:text-white'
+              : 'text-slate-300 hover:text-white'
           }`}
         >
           Option B: Frameless
@@ -125,15 +125,15 @@ export const NeonPortrait: React.FC<NeonPortraitProps> = ({
               <div className="absolute inset-0 ring-1 ring-inset ring-white/10 rounded-2xl pointer-events-none" />
 
               {/* Bottom Holographic Profile Tag */}
-              <div className="absolute bottom-3 left-3 right-3 p-2.5 rounded-xl bg-[#070b14]/80 backdrop-blur-md border border-white/10 flex items-center justify-between">
-                <div>
-                  <div className="text-xs font-bold font-space text-white flex items-center gap-1.5">
-                    <span>Pullingal Soorath</span>
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+              <div className="absolute bottom-3 left-3 right-3 p-3 rounded-xl bg-[#070b14]/85 backdrop-blur-md border border-white/10 flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="text-base font-bold font-space text-white flex items-center gap-1.5">
+                    <span className="truncate">Pullingal Soorath</span>
+                    <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
                   </div>
-                  <div className="text-[10px] font-mono text-[#00F5FF]">Flutter &bull; UI/UX &bull; Web Designer</div>
+                  <div className="text-[13px] font-mono text-[#00F5FF]">Flutter &bull; UI/UX &bull; Web Designer</div>
                 </div>
-                <span className="text-[9px] font-mono px-2 py-0.5 rounded-full bg-[#FF0080]/20 text-[#FF0080] border border-[#FF0080]/40 font-bold">
+                <span className="text-xs font-mono px-2.5 py-1 rounded-full bg-[#FF0080]/20 text-[#FF0080] border border-[#FF0080]/40 font-bold shrink-0">
                   FLUTTER PRO
                 </span>
               </div>
@@ -172,8 +172,8 @@ export const NeonPortrait: React.FC<NeonPortraitProps> = ({
             </div>
 
             {/* Subtle Floating Coordinates Badge */}
-            <div className="absolute bottom-4 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-black/60 border border-white/10 backdrop-blur-md text-[10px] font-mono text-slate-300 flex items-center gap-1.5 whitespace-nowrap shadow-lg">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#00F5FF]" />
+            <div className="absolute bottom-4 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full bg-black/70 border border-white/10 backdrop-blur-md text-xs font-mono text-slate-200 flex items-center gap-2 whitespace-nowrap shadow-lg">
+              <span className="w-2 h-2 rounded-full bg-[#00F5FF]" />
               <span>PS // THIRUPURAM, TRIVANDRUM, KERALA</span>
             </div>
           </div>

@@ -38,6 +38,23 @@ export const TimelineSection: React.FC = () => {
       color: '#00F5FF',
     },
     {
+      id: 'brototype-internship',
+      year: '2022 - 2023',
+      role: 'Flutter Developer Internship',
+      institution: 'Brototype',
+      category: 'transition',
+      location: 'Kerala, India',
+      summary:
+        'Completed an intensive Flutter developer internship at Brototype built around self-learning. This environment gave me a major advantage in quickly picking up new technologies, solving problems independently, and adapting to fast-moving development workflows.',
+      achievements: [
+        'Built strong self-learning habits that made mastering new technologies, frameworks, and tools fast and natural.',
+        'Practiced hands-on Flutter and Dart development with weekly mentorship reviews and real-world coding tasks.',
+        'Developed independence in debugging, researching documentation, and delivering projects on schedule.',
+      ],
+      techTags: ['Flutter', 'Dart', 'Self-Learning', 'Problem Solving', 'Rapid Adaptation'],
+      color: '#10B981',
+    },
+    {
       id: 'iti-dhanuvachapuram',
       year: '2019 - 2022',
       role: 'Industrial Training Institution (ITI)',
@@ -89,17 +106,17 @@ export const TimelineSection: React.FC = () => {
 
   return (
     <section id="timeline" className="relative py-24 sm:py-32 overflow-hidden border-t border-white/5">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div className="w-full px-6 sm:px-10 lg:px-14 xl:px-20 2xl:px-24 relative z-10">
         {/* Section Header */}
         <div className="flex flex-col items-start mb-16">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#7C4DFF]/10 border border-[#7C4DFF]/30 text-xs font-mono text-[#7C4DFF] mb-3">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#7C4DFF]" />
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#7C4DFF]/10 border border-[#7C4DFF]/30 text-sm font-mono tracking-widest text-[#7C4DFF] mb-4">
+            <span className="w-2 h-2 rounded-full bg-[#7C4DFF]" />
             <span>04 // SYSTEM TRAJECTORY</span>
           </div>
           <h2 className="text-3xl sm:text-5xl font-extrabold font-orbitron text-white tracking-tight">
             JOURNEY & <span className="text-[#00F5FF]">EDUCATION</span>
           </h2>
-          <p className="text-sm sm:text-base font-space text-slate-400 mt-2 max-w-2xl">
+          <p className="text-lg font-space text-slate-300 mt-3 max-w-3xl leading-relaxed">
             Verified academic milestones and professional software development sprints of Pullingal Soorath.
           </p>
         </div>
@@ -130,7 +147,7 @@ export const TimelineSection: React.FC = () => {
                   >
                     {/* Node Dot */}
                     <div
-                      className={`w-5 h-5 rounded-full mt-0.5 flex items-center justify-center shrink-0 transition-all ${
+                      className={`w-5 h-5 rounded-full mt-1 flex items-center justify-center shrink-0 transition-all ${
                         isSelected
                           ? 'bg-[#00F5FF] shadow-[0_0_12px_#00F5FF]'
                           : 'bg-slate-800 border border-white/20'
@@ -139,23 +156,23 @@ export const TimelineSection: React.FC = () => {
                       {isSelected && <div className="w-2 h-2 rounded-full bg-black" />}
                     </div>
 
-                    <div className="flex-1">
-                      <div className="flex items-center justify-between text-xs font-mono mb-1">
+                    <div className="flex-1 min-w-0">
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-[13px] font-mono mb-1">
                         <span
                           className="font-bold uppercase tracking-wider"
                           style={{ color: m.color }}
                         >
                           {m.year}
                         </span>
-                        <span className="text-slate-500">PHASE 0{idx + 1}</span>
+                        <span className="text-slate-400">PHASE 0{idx + 1}</span>
                       </div>
-                      <h4 className="text-base font-bold font-space text-white">{m.role}</h4>
-                      <p className="text-xs font-mono text-slate-400">{m.institution}</p>
+                      <h4 className="text-lg font-bold font-space text-white leading-snug">{m.role}</h4>
+                      <p className="text-sm font-mono text-slate-300 mt-0.5">{m.institution}</p>
                     </div>
 
                     <ChevronRight
-                      className={`w-4 h-4 shrink-0 transition-transform ${
-                        isSelected ? 'text-[#00F5FF] translate-x-1' : 'text-slate-600'
+                      className={`w-5 h-5 shrink-0 transition-transform ${
+                        isSelected ? 'text-[#00F5FF] translate-x-1' : 'text-slate-500'
                       }`}
                     />
                   </div>
@@ -179,7 +196,7 @@ export const TimelineSection: React.FC = () => {
                   <div className="flex flex-wrap items-center justify-between gap-3 mb-6 pb-4 border-b border-white/10">
                     <div>
                       <span
-                        className="text-xs font-mono font-bold uppercase tracking-wider px-3 py-1 rounded-full"
+                        className="text-sm font-mono font-bold uppercase tracking-wider px-3.5 py-1 rounded-full"
                         style={{
                           backgroundColor: `${active.color}15`,
                           color: active.color,
@@ -190,8 +207,8 @@ export const TimelineSection: React.FC = () => {
                       </span>
                     </div>
 
-                    <div className="flex items-center gap-2 text-xs font-mono text-slate-400">
-                      <MapPin className="w-3.5 h-3.5 text-[#00F5FF]" />
+                    <div className="flex items-center gap-2 text-sm font-mono text-slate-300">
+                      <MapPin className="w-4 h-4 text-[#00F5FF]" />
                       <span>{active.location}</span>
                     </div>
                   </div>
@@ -199,23 +216,23 @@ export const TimelineSection: React.FC = () => {
                   <h3 className="text-2xl sm:text-3xl font-extrabold font-space text-white mb-2">
                     {active.role}
                   </h3>
-                  <div className="text-sm font-mono text-[#00F5FF] mb-6 flex items-center gap-2">
+                  <div className="text-base font-mono text-[#00F5FF] mb-6 flex items-center gap-2">
                     <Award className="w-4 h-4" />
                     <span>{active.institution}</span>
                   </div>
 
-                  <p className="text-sm text-slate-300 font-sans leading-relaxed mb-8">
+                  <p className="text-base text-slate-200 font-sans leading-7 mb-8">
                     {active.summary}
                   </p>
 
                   {/* Key highlights */}
                   <div className="space-y-3 mb-8">
-                    <h5 className="text-xs font-mono text-slate-400 uppercase tracking-wider">
+                    <h5 className="text-sm font-mono text-slate-300 uppercase tracking-wider">
                       EXECUTION HIGHLIGHTS & OUTCOMES
                     </h5>
                     {active.achievements.map((ach, i) => (
-                      <div key={i} className="flex items-start gap-3 text-xs sm:text-sm text-slate-300">
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#00F5FF] mt-2 shrink-0" />
+                      <div key={i} className="flex items-start gap-3 text-[15px] sm:text-base text-slate-200 leading-7">
+                        <span className="w-2 h-2 rounded-full bg-[#00F5FF] mt-2.5 shrink-0" />
                         <span>{ach}</span>
                       </div>
                     ))}
@@ -223,14 +240,14 @@ export const TimelineSection: React.FC = () => {
 
                   {/* Tech Tags */}
                   <div className="pt-6 border-t border-white/10">
-                    <h5 className="text-xs font-mono text-slate-400 uppercase tracking-wider mb-3">
+                    <h5 className="text-sm font-mono text-slate-300 uppercase tracking-wider mb-3">
                       ACQUIRED CAPABILITIES & SKILLS
                     </h5>
                     <div className="flex flex-wrap gap-2">
                       {active.techTags.map((tech) => (
                         <span
                           key={tech}
-                          className="text-xs font-mono px-3 py-1 rounded-lg bg-[#05060A] text-slate-200 border border-white/10"
+                          className="text-sm font-mono px-3 py-1 rounded-lg bg-[#05060A] text-slate-200 border border-white/10"
                         >
                           {tech}
                         </span>

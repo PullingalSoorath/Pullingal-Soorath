@@ -217,7 +217,7 @@ export const BackgroundCanvas: React.FC = () => {
     <div
       ref={containerRef}
       className="fixed inset-0 pointer-events-none z-0 overflow-hidden"
-      style={{ opacity: 0.9 }}
+      style={{ opacity: 0.9, transform: 'translateZ(0)', willChange: 'transform' }}
       aria-hidden="true"
     />
   );

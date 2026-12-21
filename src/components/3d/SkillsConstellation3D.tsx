@@ -264,7 +264,7 @@ export const SkillsConstellation3D: React.FC = () => {
             />
           </div>
 
-          <p className="text-[11px] font-mono text-slate-400 mt-2">
+          <p className="text-xs font-mono text-slate-300 mt-2">
             Interconnected with {activeSkill.connections.length} system framework nodes.
           </p>
         </div>

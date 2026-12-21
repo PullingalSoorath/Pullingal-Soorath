@@ -9,11 +9,15 @@ fs.mkdirSync('docs', { recursive: true });
 // 2. Copy all files from dist to docs (for GitHub Pages /docs configuration)
 fs.cpSync('dist', 'docs', { recursive: true });
 
-// 3. Clean and prepare root assets directory
-if (fs.existsSync('assets')) {
-  fs.rmSync('assets', { recursive: true, force: true });
+// 3. Clean and prepare root assets directory (preserving raw assets/hero & assets/hero2 frames if present)
+if (!fs.existsSync('assets')) {
+  fs.mkdirSync('assets', { recursive: true });
+} else {
+  for (const entry of fs.readdirSync('assets')) {
+    if (entry === 'hero' || entry === 'hero2') continue;
+    fs.rmSync(`assets/${entry}`, { recursive: true, force: true });
+  }
 }
-fs.mkdirSync('assets', { recursive: true });
 fs.cpSync('dist/assets', 'assets', { recursive: true });
 
 // 4. Copy dist/index.html to root index.html (preserving index.source.html)

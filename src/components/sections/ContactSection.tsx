@@ -248,17 +248,17 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onOpenCVModal })
     <section id="connect" className="relative py-24 sm:py-32 overflow-hidden border-t border-white/5 scroll-mt-20">
       {/* Anchor alias so both #contact and #connect work seamlessly */}
       <div id="contact" className="absolute top-0 pointer-events-none" />
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div className="w-full px-6 sm:px-10 lg:px-14 xl:px-20 2xl:px-24 relative z-10">
         {/* Header */}
         <div className="flex flex-col items-start mb-16">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#00F5FF]/10 border border-[#00F5FF]/30 text-xs font-mono text-[#00F5FF] mb-3">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#00F5FF]" />
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#00F5FF]/10 border border-[#00F5FF]/30 text-sm font-mono tracking-widest text-[#00F5FF] mb-4">
+            <span className="w-2 h-2 rounded-full bg-[#00F5FF]" />
             <span>05 // COMMAND & CONTACT HUB</span>
           </div>
           <h2 className="text-3xl sm:text-5xl font-extrabold font-orbitron text-white tracking-tight">
             INITIATE <span className="text-[#00F5FF]">CONNECTION</span>
           </h2>
-          <p className="text-sm sm:text-base font-space text-slate-400 mt-2 max-w-2xl">
+          <p className="text-lg font-space text-slate-300 mt-3 max-w-3xl leading-relaxed">
             Deploy an interactive transmission, inspect through CLI console, or connect directly via global coordinates.
           </p>
         </div>
@@ -267,23 +267,23 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onOpenCVModal })
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Left Column: Interactive Cyber Terminal CLI */}
           <div className="lg:col-span-6 flex flex-col gap-4">
-            <div className="glass-panel rounded-3xl border border-white/10 overflow-hidden flex flex-col h-[520px] shadow-2xl">
+            <div className="glass-panel rounded-3xl border border-white/10 overflow-hidden flex flex-col h-[540px] shadow-2xl">
               {/* Terminal Window Chrome */}
               <div className="bg-[#05060A]/90 px-4 py-3 border-b border-white/10 flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <span className="w-3 h-3 rounded-full bg-rose-500/80" />
                   <span className="w-3 h-3 rounded-full bg-amber-500/80" />
                   <span className="w-3 h-3 rounded-full bg-emerald-500/80" />
-                  <span className="text-xs font-mono text-slate-400 ml-2">
+                  <span className="text-sm font-mono text-slate-300 ml-2">
                     ps-interactive-shell // zsh
                   </span>
                 </div>
                 <button
                   onClick={() => setTerminalHistory([])}
-                  className="text-xs font-mono text-slate-500 hover:text-slate-300 flex items-center gap-1"
+                  className="text-sm font-mono text-slate-400 hover:text-white flex items-center gap-1.5"
                   title="Clear Console"
                 >
-                  <RefreshCw className="w-3 h-3" />
+                  <RefreshCw className="w-3.5 h-3.5" />
                   <span>Clear</span>
                 </button>
               </div>
@@ -291,12 +291,13 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onOpenCVModal })
               {/* Terminal Scroll Output */}
               <div
                 ref={terminalContainerRef}
-                className="flex-1 p-5 overflow-y-auto font-mono text-xs space-y-4"
+                data-lenis-prevent
+                className="flex-1 p-5 overflow-y-auto font-mono text-sm leading-relaxed space-y-4"
               >
                 {terminalHistory.map((item, idx) => (
-                  <div key={idx} className="space-y-1">
+                  <div key={idx} className="space-y-1.5">
                     <div className="flex items-center gap-2 text-[#00F5FF]">
-                      <span className="text-slate-500">guest@soorath-os:~$</span>
+                      <span className="text-slate-400">guest@soorath-os:~$</span>
                       <span className="font-bold">{item.cmd}</span>
                     </div>
                     <div className="pl-4">{item.res}</div>
@@ -307,29 +308,29 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onOpenCVModal })
               {/* Terminal Prompt Form */}
               <form
                 onSubmit={handleTerminalSubmit}
-                className="p-3 bg-[#05060A]/90 border-t border-white/10 flex items-center gap-2"
+                className="p-3.5 bg-[#05060A]/90 border-t border-white/10 flex items-center gap-2"
               >
-                <span className="text-xs font-mono text-emerald-400 pl-2">❯</span>
+                <span className="text-sm font-mono text-emerald-400 pl-2">❯</span>
                 <input
                   type="text"
                   value={cliInput}
                   onChange={(e) => setCliInput(e.target.value)}
                   placeholder="Type a command (try 'help' or 'sudo hire')..."
-                  className="flex-1 bg-transparent text-xs font-mono text-white placeholder-slate-600 focus:outline-none"
+                  className="flex-1 bg-transparent text-sm font-mono text-white placeholder-slate-500 focus:outline-none"
                 />
                 <button
                   type="submit"
-                  className="px-3 py-1.5 rounded-lg bg-[#00F5FF]/10 text-[#00F5FF] border border-[#00F5FF]/30 hover:bg-[#00F5FF]/20 text-xs font-mono flex items-center gap-1"
+                  className="px-3.5 py-2 rounded-lg bg-[#00F5FF]/10 text-[#00F5FF] border border-[#00F5FF]/30 hover:bg-[#00F5FF]/20 text-sm font-mono font-semibold flex items-center gap-1.5"
                 >
                   <span>EXEC</span>
-                  <CornerDownLeft className="w-3 h-3" />
+                  <CornerDownLeft className="w-3.5 h-3.5" />
                 </button>
               </form>
             </div>
 
             {/* Quick Command Pills */}
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[11px] font-mono text-slate-500">Shortcuts:</span>
+              <span className="text-sm font-mono text-slate-400">Shortcuts:</span>
               {['help', 'skills', 'projects', 'contact', 'download-cv', 'sudo hire'].map((cmd) => (
                 <button
                   key={cmd}
@@ -337,7 +338,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onOpenCVModal })
                     setCliInput(cmd);
                     sound.playHover();
                   }}
-                  className="text-[11px] font-mono px-2.5 py-1 rounded-md bg-white/5 hover:bg-[#00F5FF]/10 hover:text-[#00F5FF] text-slate-400 border border-white/5 transition-all"
+                  className="text-sm font-mono px-3 py-1.5 rounded-lg bg-white/5 hover:bg-[#00F5FF]/10 hover:text-[#00F5FF] text-slate-200 border border-white/10 transition-all"
                 >
                   {cmd}
                 </button>
@@ -349,10 +350,10 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onOpenCVModal })
           <div className="lg:col-span-6 flex flex-col gap-6">
             {/* Contact Form */}
             <div className="glass-panel p-6 sm:p-8 rounded-3xl border border-white/10 relative overflow-hidden">
-              <h3 className="text-xl font-bold font-space text-white mb-2">
+              <h3 className="text-2xl font-bold font-space text-white mb-2">
                 Send Direct Transmission
               </h3>
-              <p className="text-xs font-mono text-slate-400 mb-6">
+              <p className="text-[15px] font-mono text-slate-300 mb-6">
                 Deliver an inquiry directly into Pullingal Soorath&apos;s communication queue.
               </p>
 
@@ -362,32 +363,32 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onOpenCVModal })
                     <CheckCircle2 className="w-8 h-8" />
                   </div>
                   <div>
-                    <h4 className="text-lg font-bold font-space text-white">Transmission Delivered</h4>
-                    <p className="text-xs font-mono text-slate-300 mt-1">
+                    <h4 className="text-xl font-bold font-space text-white">Transmission Delivered</h4>
+                    <p className="text-sm font-mono text-slate-200 mt-1">
                       Your transmission has been recorded into the Firestore database communication queue.
                     </p>
                   </div>
 
-                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#00F5FF]/10 border border-[#00F5FF]/30 text-xs font-mono text-[#00F5FF]">
-                    <Database className="w-3.5 h-3.5" />
+                  <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#00F5FF]/10 border border-[#00F5FF]/30 text-sm font-mono text-[#00F5FF]">
+                    <Database className="w-4 h-4" />
                     <span>Firestore Database: collection &apos;messages&apos;</span>
                   </div>
 
                   {submittedInfo && (
-                    <div className="p-3.5 rounded-xl bg-black/50 border border-white/10 font-mono text-xs text-slate-300 text-left space-y-1.5">
-                      <div className="text-[11px] text-slate-400">
+                    <div className="p-4 rounded-xl bg-black/50 border border-white/10 font-mono text-sm text-slate-200 text-left space-y-1.5">
+                      <div className="text-[13px] text-slate-300">
                         <strong className="text-white">Firestore Collection:</strong> messages
                       </div>
-                      <div className="text-[11px] text-slate-400">
+                      <div className="text-[13px] text-slate-300">
                         <strong className="text-[#00F5FF]">Field [{submittedInfo.name}]:</strong>
                       </div>
-                      <div className="pl-3 border-l-2 border-[#00F5FF]/40 text-[11px] space-y-1">
+                      <div className="pl-3 border-l-2 border-[#00F5FF]/40 text-[13px] space-y-1">
                         <div>&bull; <span className="text-slate-400">name:</span> <span className="text-white font-bold">{submittedInfo.name}</span></div>
                         <div>&bull; <span className="text-slate-400">email / phone:</span> <span className="text-[#00F5FF]">{submittedInfo.email}</span></div>
                         <div>&bull; <span className="text-slate-400">message:</span> <span className="text-slate-200">{submittedInfo.message}</span></div>
                       </div>
                       {submittedInfo.docId && (
-                        <div className="text-[10px] text-slate-500 pt-1">
+                        <div className="text-xs text-slate-400 pt-1">
                           Document ID: {submittedInfo.docId}
                         </div>
                       )}
@@ -400,16 +401,16 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onOpenCVModal })
                       setIsSubmitted(false);
                       setSubmittedInfo(null);
                     }}
-                    className="w-full py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white font-mono text-xs flex items-center justify-center gap-2 transition-all cursor-pointer"
+                    className="w-full py-3 rounded-xl bg-white/10 hover:bg-white/15 text-white font-mono text-sm font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer"
                   >
-                    <RefreshCw className="w-3.5 h-3.5" />
+                    <RefreshCw className="w-4 h-4" />
                     <span>DISPATCH ANOTHER TRANSMISSION</span>
                   </button>
                 </div>
               ) : (
                 <form onSubmit={handleFormSubmit} className="space-y-4">
                   <div>
-                    <label className="block text-xs font-mono text-slate-400 mb-1.5 uppercase">
+                    <label className="block text-sm font-mono text-slate-300 mb-2 uppercase">
                       Your Identity / Name
                     </label>
                     <input
@@ -418,12 +419,12 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onOpenCVModal })
                       value={form.name}
                       onChange={(e) => setForm({ ...form, name: e.target.value })}
                       placeholder="e.g., Sarah Chen or Apex Systems"
-                      className="w-full glass-panel px-4 py-3 rounded-xl text-xs font-mono text-white placeholder-slate-600 border border-white/10 focus:border-[#00F5FF]/50 focus:outline-none"
+                      className="w-full glass-panel px-4 py-3.5 rounded-xl text-base font-mono text-white placeholder-slate-500 border border-white/10 focus:border-[#00F5FF]/50 focus:outline-none"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-mono text-slate-400 mb-1.5 uppercase">
+                    <label className="block text-sm font-mono text-slate-300 mb-2 uppercase">
                       Return Frequency / Email
                     </label>
                     <input
@@ -432,12 +433,12 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onOpenCVModal })
                       value={form.email}
                       onChange={(e) => setForm({ ...form, email: e.target.value })}
                       placeholder="name@company.com"
-                      className="w-full glass-panel px-4 py-3 rounded-xl text-xs font-mono text-white placeholder-slate-600 border border-white/10 focus:border-[#00F5FF]/50 focus:outline-none"
+                      className="w-full glass-panel px-4 py-3.5 rounded-xl text-base font-mono text-white placeholder-slate-500 border border-white/10 focus:border-[#00F5FF]/50 focus:outline-none"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-mono text-slate-400 mb-1.5 uppercase">
+                    <label className="block text-sm font-mono text-slate-300 mb-2 uppercase">
                       Transmission Payload / Message
                     </label>
                     <textarea
@@ -446,7 +447,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onOpenCVModal })
                       value={form.message}
                       onChange={(e) => setForm({ ...form, message: e.target.value })}
                       placeholder="Detail your mobile architecture needs, full-time engineering role, or contract scope..."
-                      className="w-full glass-panel px-4 py-3 rounded-xl text-xs font-mono text-white placeholder-slate-600 border border-white/10 focus:border-[#00F5FF]/50 focus:outline-none resize-none"
+                      className="w-full glass-panel px-4 py-3.5 rounded-xl text-base font-mono text-white placeholder-slate-500 border border-white/10 focus:border-[#00F5FF]/50 focus:outline-none resize-none"
                     />
                   </div>
 
@@ -454,7 +455,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onOpenCVModal })
                     type="submit"
                     disabled={isSubmitting}
                     onMouseEnter={() => sound.playHover()}
-                    className="w-full py-3.5 px-6 rounded-xl font-mono text-xs font-bold text-black bg-gradient-to-r from-[#00F5FF] via-[#3D5AFE] to-[#7C4DFF] hover:brightness-110 active:scale-98 transition-all flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(0,245,255,0.3)] disabled:opacity-50"
+                    className="w-full py-3.5 px-6 rounded-xl font-mono text-[15px] font-semibold text-black bg-gradient-to-r from-[#00F5FF] via-[#3D5AFE] to-[#7C4DFF] hover:brightness-110 active:scale-98 transition-all flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(0,245,255,0.3)] disabled:opacity-50"
                   >
                     {isSubmitting ? (
                       <>
@@ -475,21 +476,21 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onOpenCVModal })
             {/* Direct Coordinates Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {/* Email */}
-              <div className="glass-panel p-4 rounded-2xl border border-white/10 flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="p-2.5 rounded-xl bg-[#00F5FF]/10 text-[#00F5FF]">
+              <div className="glass-panel p-4 rounded-2xl border border-white/10 flex items-center justify-between gap-2">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="p-2.5 rounded-xl bg-[#00F5FF]/10 text-[#00F5FF] shrink-0">
                     <Mail className="w-4 h-4" />
                   </div>
-                  <div>
-                    <div className="text-[10px] font-mono text-slate-400">EMAIL</div>
-                    <div className="text-xs font-mono text-white truncate max-w-[150px]">
+                  <div className="min-w-0">
+                    <div className="text-xs font-mono text-slate-400">EMAIL</div>
+                    <div className="text-sm font-mono text-white truncate">
                       pullingalsoorath@gmail.com
                     </div>
                   </div>
                 </div>
                 <button
                   onClick={() => handleCopy('pullingalsoorath@gmail.com', 'email')}
-                  className="p-2 text-slate-400 hover:text-white"
+                  className="p-2 text-slate-300 hover:text-white shrink-0"
                   title="Copy email"
                 >
                   {copiedField === 'email' ? (
@@ -501,19 +502,19 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onOpenCVModal })
               </div>
 
               {/* Phone */}
-              <div className="glass-panel p-4 rounded-2xl border border-white/10 flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="p-2.5 rounded-xl bg-[#7C4DFF]/10 text-[#7C4DFF]">
+              <div className="glass-panel p-4 rounded-2xl border border-white/10 flex items-center justify-between gap-2">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="p-2.5 rounded-xl bg-[#7C4DFF]/10 text-[#7C4DFF] shrink-0">
                     <Phone className="w-4 h-4" />
                   </div>
-                  <div>
-                    <div className="text-[10px] font-mono text-slate-400">PHONE</div>
-                    <div className="text-xs font-mono text-white">+91 7025 2435 79</div>
+                  <div className="min-w-0">
+                    <div className="text-xs font-mono text-slate-400">PHONE</div>
+                    <div className="text-sm font-mono text-white whitespace-nowrap">+91 7025 2435 79</div>
                   </div>
                 </div>
                 <button
                   onClick={() => handleCopy('+917025243579', 'phone')}
-                  className="p-2 text-slate-400 hover:text-white"
+                  className="p-2 text-slate-300 hover:text-white shrink-0"
                   title="Copy phone"
                 >
                   {copiedField === 'phone' ? (

@@ -93,16 +93,46 @@ export const SmartPhoneView: React.FC<SmartPhoneViewProps> = ({
   const [isSPenEjected, setIsSPenEjected] = useState(false);
   const [airCommandOpen, setAirCommandOpen] = useState(false);
 
+  // Focus / Click-to-Select scroll lock state
+  const [isPhoneSelected, setIsPhoneSelected] = useState(false);
+
   // Hardware transformation controls (Galaxy Z Fold 6 Mechanical Kinematics)
   const [isLandscape, setIsLandscape] = useState(false);
   const [isFoldingTransition, setIsFoldingTransition] = useState(false);
-  const [scaleFactor, setScaleFactor] = useState(0.85);
+  const [scaleFactor, setScaleFactor] = useState(() =>
+    typeof window !== 'undefined' && window.innerWidth >= 1024 ? 1 : 0.85
+  );
   const isAutoFoldingOnScroll = useRef(false);
   const phoneChassisRef = useRef<HTMLDivElement>(null);
   const [scrollPrompt, setScrollPrompt] = useState<string | null>(null);
   const scrollAttemptsRef = useRef(0);
   const lastScrollTimeRef = useRef(0);
   const scrollResetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Click outside or Escape to deselect phone & restore normal page scroll
+  useEffect(() => {
+    if (!isPhoneSelected) return;
+
+    const handleOutsidePointerDown = (e: PointerEvent) => {
+      const target = e.target as Node | null;
+      if (phoneChassisRef.current && target && !phoneChassisRef.current.contains(target)) {
+        setIsPhoneSelected(false);
+      }
+    };
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setIsPhoneSelected(false);
+      }
+    };
+
+    document.addEventListener('pointerdown', handleOutsidePointerDown, true);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', handleOutsidePointerDown, true);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isPhoneSelected]);
 
   const toggleFold = () => {
     sound.playClick();
@@ -521,6 +551,20 @@ export const SmartPhoneView: React.FC<SmartPhoneViewProps> = ({
           {/* Physical Device Chassis (Samsung Galaxy Z Fold 6 Kinematics) */}
           <div
             ref={phoneChassisRef}
+            data-lenis-prevent={isPhoneSelected ? '' : undefined}
+            onClickCapture={() => {
+              if (!isPhoneSelected) setIsPhoneSelected(true);
+            }}
+            onWheel={(e) => {
+              if (isPhoneSelected) {
+                e.stopPropagation();
+              }
+            }}
+            onTouchMove={(e) => {
+              if (isPhoneSelected) {
+                e.stopPropagation();
+              }
+            }}
             style={{
               width: isLandscape ? 'min(980px, 94vw)' : 'min(350px, 92vw)',
               height: isLandscape ? 'min(620px, 82vh)' : '690px',
@@ -528,14 +572,21 @@ export const SmartPhoneView: React.FC<SmartPhoneViewProps> = ({
               marginTop: !isLandscape ? `${(effectiveScale - 1) * 340}px` : '0px',
               marginBottom: !isLandscape ? `${(effectiveScale - 1) * 340}px` : '0px',
               marginRight: !isLandscape ? `${(effectiveScale - 1) * 160}px` : '0px',
+              touchAction: isPhoneSelected ? 'none' : undefined,
               transition:
-                'width 2000ms cubic-bezier(0.32, 0.72, 0, 1), height 2000ms cubic-bezier(0.32, 0.72, 0, 1), transform 2000ms cubic-bezier(0.32, 0.72, 0, 1), margin 2000ms cubic-bezier(0.32, 0.72, 0, 1)',
+                'width 2000ms cubic-bezier(0.32, 0.72, 0, 1), height 2000ms cubic-bezier(0.32, 0.72, 0, 1), transform 2000ms cubic-bezier(0.32, 0.72, 0, 1), margin 2000ms cubic-bezier(0.32, 0.72, 0, 1), border-color 0.25s ease, box-shadow 0.25s ease',
             }}
-            className={`relative select-none preserve-3d will-change-transform bg-gradient-to-b from-[#181c26] via-[#0d1017] to-[#121620] p-2.5 border-[3px] border-[#2a3040] flex flex-col justify-between overflow-hidden ${
-              isFoldingTransition ? 'animate-fold-lift' : ''
-            } ${
+            className={`relative select-none preserve-3d will-change-transform bg-gradient-to-b from-[#181c26] via-[#0d1017] to-[#121620] p-2.5 flex flex-col justify-between overflow-hidden ${
+              isPhoneSelected
+                ? 'phone-selected-lock border-2 border-[#00F5FF] shadow-[0_0_24px_rgba(0,245,255,0.35),0_25px_80px_rgba(0,0,0,0.95)]'
+                : 'border-[3px] border-[#2a3040]'
+            } ${isFoldingTransition ? 'animate-fold-lift' : ''} ${
               isLandscape
-                ? 'rounded-[28px] shadow-[0_25px_80px_rgba(0,0,0,0.95),0_0_50px_rgba(0,245,255,0.25)]'
+                ? isPhoneSelected
+                  ? 'rounded-[28px]'
+                  : 'rounded-[28px] shadow-[0_25px_80px_rgba(0,0,0,0.95),0_0_50px_rgba(0,245,255,0.25)]'
+                : isPhoneSelected
+                ? 'rounded-[24px]'
                 : 'rounded-[24px] shadow-[0_30px_90px_rgba(0,0,0,0.95),0_0_40px_rgba(0,245,255,0.2)]'
             }`}
           >
@@ -1508,7 +1559,7 @@ export const SmartPhoneView: React.FC<SmartPhoneViewProps> = ({
           <div className="glass-panel p-2.5 rounded-2xl border border-white/10 backdrop-blur-md flex flex-col gap-1.5 w-full">
             <span className="text-[10px] font-mono text-slate-400 px-1">Display Size</span>
             <div className="flex items-center justify-between gap-1 bg-black/40 p-1 rounded-xl border border-white/5">
-              {[0.75, 0.85, 1].map((s) => (
+              {[0.75, 0.85, 1, 1.1].map((s) => (
                 <button
                   key={s}
                   type="button"
@@ -1622,6 +1673,16 @@ export const SmartPhoneView: React.FC<SmartPhoneViewProps> = ({
         </div>
       )}
     </div>
+
+      {/* Subtle Focus-Mode Status Pill */}
+      <div className="mt-3 min-h-[28px] flex items-center justify-center">
+        {isPhoneSelected && (
+          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#070b14]/90 border border-[#00F5FF]/45 shadow-[0_0_16px_rgba(0,245,255,0.22)] text-xs font-mono text-[#00F5FF] animate-fadeIn">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#00F5FF] animate-pulse" />
+            <span>Phone Active &bull; Click outside to scroll page</span>
+          </div>
+        )}
+      </div>
     </div>
   );
 };

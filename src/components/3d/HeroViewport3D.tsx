@@ -479,7 +479,7 @@ export const HeroViewport3D: React.FC<HeroViewport3DProps> = ({ onOpenCVModal })
             title="Click 3D phone to open interactive Smart Phone view, or drag to orbit"
           />
           {/* Bottom Interaction Hint Badge */}
-          <div className="absolute bottom-3 sm:bottom-5 z-20 pointer-events-none flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#050811]/90 border border-[#00F5FF]/40 text-[11px] font-mono text-slate-200 shadow-[0_0_20px_rgba(0,245,255,0.25)] backdrop-blur-xl">
+          <div className="absolute bottom-3 sm:bottom-5 z-20 pointer-events-none flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#050811]/90 border border-[#00F5FF]/40 text-xs font-mono text-slate-200 shadow-[0_0_20px_rgba(0,245,255,0.25)] backdrop-blur-xl">
             <span className="w-2 h-2 rounded-full bg-[#00F5FF] animate-ping" />
             <span className="text-[#00F5FF] font-bold">CLICK 3D PHONE</span>
             <span className="text-slate-400">&bull; To Interact</span>
@@ -487,7 +487,7 @@ export const HeroViewport3D: React.FC<HeroViewport3DProps> = ({ onOpenCVModal })
         </>
       ) : (
         /* MODE 2: Real Interactive Smart Phone View */
-        <div className="relative z-20 py-2 animate-fadeIn w-full flex items-center justify-center">
+        <div className="smartphone-native-scale relative z-20 py-2 animate-fadeIn w-full flex items-center justify-center">
           <SmartPhoneView
             onOpenCVModal={onOpenCVModal}
             onSwitchTo3D={() => setInteractivePhoneMode(false)}
