@@ -349,6 +349,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenCVModal, onNavig
     }
 
     const tick = (timestamp: number) => {
+      updateTargetFromScroll();
       const targetFrame = Math.min(
         TOTAL_FRAMES - 1,
         Math.max(0, Math.round(targetProgressRef.current * (TOTAL_FRAMES - 1)))
@@ -463,11 +464,11 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenCVModal, onNavig
     <section
       id="hero"
       ref={sectionRef}
-      className="relative w-full bg-[#05060A] overscroll-y-none"
+      className="relative w-full bg-[#05060A] touch-pan-y"
       style={{ height: `${SCROLL_HEIGHT_VH}vh` }}
     >
       {/* Sticky Full-Viewport Stage (100dvh prevents mobile/WebView toolbar clipping & flicker) */}
-      <div className="sticky top-0 h-[100dvh] w-full overflow-hidden bg-[#05060A] overscroll-y-none">
+      <div className="sticky top-0 h-[100dvh] w-full overflow-hidden bg-[#05060A] touch-pan-y">
         {/* Instant CSS fallback frame while canvas initializes */}
         <img
           src={getFrameSrc(0)}

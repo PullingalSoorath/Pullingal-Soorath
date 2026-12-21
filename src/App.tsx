@@ -88,7 +88,9 @@ export function App() {
     }
     window.scrollTo(0, 0);
 
-    const isSmartphone = () => window.innerWidth < 768;
+    const isSmartphone = () =>
+      window.innerWidth < 768 ||
+      window.matchMedia('(hover: none) and (pointer: coarse)').matches;
     const isMobileAtMount = isSmartphone();
 
     const lenis = isMobileAtMount
@@ -192,33 +194,10 @@ export function App() {
       return false;
     };
 
-    // On smartphone (< 768px), skip all Hero scroll-locks so native touch & wheel scrub all 240 frames freely
+    // On smartphone / touch-primary devices, attach ZERO touch listeners so native touch panning is 100% unblocked
     if (isMobileAtMount) {
-      let mobileLastTouchY: number | null = null;
-
       const handleMobileScroll = () => {
         updateMobilePrompt(window.scrollY);
-      };
-
-      const handleMobileTouchStart = (e: TouchEvent) => {
-        mobileLastTouchY = e.touches[0]?.clientY ?? null;
-      };
-
-      const handleMobileTouchMove = (e: TouchEvent) => {
-        const currentTouchY = e.touches[0]?.clientY;
-        if (currentTouchY === undefined) return;
-        if (mobileLastTouchY === null) {
-          mobileLastTouchY = currentTouchY;
-          return;
-        }
-        const deltaY = mobileLastTouchY - currentTouchY;
-        mobileLastTouchY = currentTouchY;
-
-        if (deltaY < -2) {
-          syncScrollOnReverse(-1);
-        } else if (deltaY > 2) {
-          syncScrollOnReverse(1);
-        }
       };
 
       const handleMobileWheel = (e: WheelEvent) => {
@@ -232,16 +211,12 @@ export function App() {
       handleMobileScroll();
       window.addEventListener('scroll', handleMobileScroll, { passive: true });
       window.addEventListener('resize', handleMobileScroll, { passive: true });
-      window.addEventListener('touchstart', handleMobileTouchStart, { passive: true });
-      window.addEventListener('touchmove', handleMobileTouchMove, { passive: true });
       window.addEventListener('wheel', handleMobileWheel, { passive: true });
       window.addEventListener('hero:frame-progress', handleHeroFrameProgress);
 
       return () => {
         window.removeEventListener('scroll', handleMobileScroll);
         window.removeEventListener('resize', handleMobileScroll);
-        window.removeEventListener('touchstart', handleMobileTouchStart);
-        window.removeEventListener('touchmove', handleMobileTouchMove);
         window.removeEventListener('wheel', handleMobileWheel);
         window.removeEventListener('hero:frame-progress', handleHeroFrameProgress);
         lenisRef.current = null;
@@ -333,12 +308,6 @@ export function App() {
 
       const deltaY = lastTouchY - currentTouchY; // > 0 means swiping up to scroll DOWN
       lastTouchY = currentTouchY;
-
-      if (deltaY < -2) {
-        syncScrollOnReverse(-1);
-      } else if (deltaY > 2) {
-        syncScrollOnReverse(1);
-      }
 
       if (isSmartphone()) return;
 
