@@ -38,11 +38,11 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                 PULLINGAL SOORATH
               </span>
             </div>
-            <p className="text-[15px] text-slate-300 font-sans leading-snug max-w-lg">
+            <p className="text-[0.9375rem] text-slate-300 font-sans leading-snug max-w-lg">
               Flutter Developer &bull; UI/UX Designer &bull; Web Designer. Building high-performance mobile applications,
               real-time Firebase chat engines, Gemini AI integrations, and interactive mobile simulation experiences.
             </p>
-            <div className="flex items-center gap-2 text-[15px] font-mono text-emerald-400">
+            <div className="flex items-center gap-2 text-[0.9375rem] font-mono text-emerald-400">
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
               <span>Available for Flutter Developer & Mobile Engineering Roles</span>
             </div>
@@ -53,7 +53,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
             <h4 className="text-white font-bold tracking-wider text-base uppercase mb-2">
               SYSTEM SECTORS
             </h4>
-            <ul className="space-y-1.5 text-[15px]">
+            <ul className="space-y-1.5 text-[0.9375rem]">
               {[
                 { id: 'hero', label: 'Core Overview' },
                 { id: 'about', label: 'Human Architecture' },
@@ -83,21 +83,21 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
             <h4 className="text-white font-bold tracking-wider text-base uppercase mb-2">
               DIRECT COORDINATES
             </h4>
-            <div className="space-y-1.5 text-[15px] text-slate-300">
+            <div className="space-y-1.5 text-[0.9375rem] text-slate-300">
               <div className="flex items-center gap-2.5">
-                <Mail className="w-[18px] h-[18px] text-[#00F5FF] shrink-0" />
+                <Mail className="w-[1.125rem] h-[1.125rem] text-[#00F5FF] shrink-0" />
                 <a href="mailto:pullingalsoorath@gmail.com" className="hover:text-white break-all">
                   pullingalsoorath@gmail.com
                 </a>
               </div>
               <div className="flex items-center gap-2.5">
-                <Phone className="w-[18px] h-[18px] text-[#7C4DFF] shrink-0" />
+                <Phone className="w-[1.125rem] h-[1.125rem] text-[#7C4DFF] shrink-0" />
                 <a href="tel:+917025243579" className="hover:text-white">
                   +91 7025 2435 79
                 </a>
               </div>
               <div className="flex items-center gap-2.5">
-                <MapPin className="w-[18px] h-[18px] text-[#3D5AFE] shrink-0" />
+                <MapPin className="w-[1.125rem] h-[1.125rem] text-[#3D5AFE] shrink-0" />
                 <span>Thirupuram, Trivandrum, Kerala, India</span>
               </div>
             </div>
@@ -128,7 +128,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
         </div>
 
         {/* System Stamp & Back to Top */}
-        <div className="pt-4 pb-1 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 font-mono text-[15px] text-slate-300">
+        <div className="pt-4 pb-1 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 font-mono text-[0.9375rem] text-slate-300">
           <div className="flex items-center gap-2 text-center sm:text-left">
             <Cpu className="w-4 h-4 text-[#00F5FF] shrink-0" />
             <span>&copy; {CURRENT_YEAR} Pullingal Soorath &bull; Powered by AntiGravity 3D Engine &bull; Smart Phone View</span>

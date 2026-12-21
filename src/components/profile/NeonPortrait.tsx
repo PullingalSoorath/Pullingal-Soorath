@@ -131,7 +131,7 @@ export const NeonPortrait: React.FC<NeonPortraitProps> = ({
                     <span className="truncate">Pullingal Soorath</span>
                     <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
                   </div>
-                  <div className="text-[13px] font-mono text-[#00F5FF]">Flutter &bull; UI/UX &bull; Web Designer</div>
+                  <div className="text-[0.8125rem] font-mono text-[#00F5FF]">Flutter &bull; UI/UX &bull; Web Designer</div>
                 </div>
                 <span className="text-xs font-mono px-2.5 py-1 rounded-full bg-[#FF0080]/20 text-[#FF0080] border border-[#FF0080]/40 font-bold shrink-0">
                   FLUTTER PRO

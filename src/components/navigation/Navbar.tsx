@@ -77,7 +77,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCVModal, onNavigate }) => 
                     onNavigate(link.id);
                   }}
                   onMouseEnter={() => sound.playHover()}
-                  className={`px-4 py-2 rounded-full text-[15px] font-mono font-medium whitespace-nowrap transition-all ${
+                  className={`px-4 py-2 rounded-full text-[0.9375rem] font-mono font-medium whitespace-nowrap transition-all ${
                     isActive
                       ? 'bg-[#00F5FF]/15 text-[#00F5FF] border border-[#00F5FF]/40 shadow-[0_0_12px_rgba(0,245,255,0.25)]'
                       : 'text-slate-300 hover:text-white hover:bg-white/5'
@@ -101,7 +101,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCVModal, onNavigate }) => 
               {isMuted ? (
                 <>
                   <VolumeX className="w-4 h-4 text-slate-300" />
-                  <span className="hidden sm:inline text-[13px] text-slate-300">AUDIO OFF</span>
+                  <span className="hidden sm:inline text-[0.8125rem] text-slate-300">AUDIO OFF</span>
                 </>
               ) : (
                 <>
@@ -122,7 +122,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCVModal, onNavigate }) => 
                 onOpenCVModal();
               }}
               onMouseEnter={() => sound.playHover()}
-              className="hidden lg:flex items-center gap-2 px-4 py-2 rounded-full glass-panel border border-white/10 hover:border-[#7C4DFF]/50 text-slate-200 hover:text-[#7C4DFF] text-[15px] font-mono font-semibold whitespace-nowrap transition-all"
+              className="hidden lg:flex items-center gap-2 px-4 py-2 rounded-full glass-panel border border-white/10 hover:border-[#7C4DFF]/50 text-slate-200 hover:text-[#7C4DFF] text-[0.9375rem] font-mono font-semibold whitespace-nowrap transition-all"
             >
               <Terminal className="w-4 h-4 text-[#7C4DFF]" />
               <span>CV.sh</span>
@@ -135,7 +135,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCVModal, onNavigate }) => 
                 onNavigate('connect');
               }}
               onMouseEnter={() => sound.playHover()}
-              className="relative group px-5 py-2.5 rounded-full overflow-hidden text-[15px] font-mono font-semibold tracking-wider text-black whitespace-nowrap transition-all hover:scale-105 active:scale-95"
+              className="relative group px-5 py-2.5 rounded-full overflow-hidden text-[0.9375rem] font-mono font-semibold tracking-wider text-black whitespace-nowrap transition-all hover:scale-105 active:scale-95"
             >
               <div className="absolute inset-0 bg-gradient-to-r from-[#00F5FF] via-[#3D5AFE] to-[#7C4DFF] group-hover:brightness-110 transition-all" />
               <div className="absolute inset-0 bg-white/20 opacity-0 group-hover:opacity-100 transition-opacity" />

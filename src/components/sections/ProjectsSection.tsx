@@ -379,17 +379,17 @@ const ProjectCard: React.FC<{
             >
               {project.badge}
             </span>
-            <span className="text-[13px] font-mono text-slate-400 shrink-0">0{index + 1} // SYS</span>
+            <span className="text-[0.8125rem] font-mono text-slate-400 shrink-0">0{index + 1} // SYS</span>
           </div>
 
-          <h3 className="text-xl sm:text-[22px] font-bold font-orbitron text-white group-hover:text-[#00F5FF] transition-colors mb-2 leading-snug">
+          <h3 className="text-xl sm:text-[1.375rem] font-bold font-orbitron text-white group-hover:text-[#00F5FF] transition-colors mb-2 leading-snug">
             {project.title}
           </h3>
-          <p className="text-[15px] font-space font-medium text-[#7C4DFF] mb-3">
+          <p className="text-[0.9375rem] font-space font-medium text-[#7C4DFF] mb-3">
             {project.subtitle}
           </p>
 
-          <p className="text-[15px] text-slate-200 font-sans leading-relaxed mb-5 line-clamp-3">
+          <p className="text-[0.9375rem] text-slate-200 font-sans leading-relaxed mb-5 line-clamp-3">
             {project.description}
           </p>
         </div>
@@ -413,7 +413,7 @@ const ProjectCard: React.FC<{
             {project.tags.slice(0, 3).map((tag) => (
               <span
                 key={tag}
-                className="text-[13px] font-mono px-2.5 py-0.5 rounded-md bg-black/60 text-slate-200 border border-white/5"
+                className="text-[0.8125rem] font-mono px-2.5 py-0.5 rounded-md bg-black/60 text-slate-200 border border-white/5"
               >
                 #{tag}
               </span>

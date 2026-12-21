@@ -99,9 +99,7 @@ export const SmartPhoneView: React.FC<SmartPhoneViewProps> = ({
   // Hardware transformation controls (Galaxy Z Fold 6 Mechanical Kinematics)
   const [isLandscape, setIsLandscape] = useState(false);
   const [isFoldingTransition, setIsFoldingTransition] = useState(false);
-  const [scaleFactor, setScaleFactor] = useState(() =>
-    typeof window !== 'undefined' && window.innerWidth >= 1024 ? 1 : 0.85
-  );
+  const [scaleFactor, setScaleFactor] = useState(0.85);
   const isAutoFoldingOnScroll = useRef(false);
   const phoneChassisRef = useRef<HTMLDivElement>(null);
   const [scrollPrompt, setScrollPrompt] = useState<string | null>(null);

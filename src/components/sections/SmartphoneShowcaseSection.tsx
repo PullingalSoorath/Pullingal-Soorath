@@ -91,12 +91,12 @@ export const SmartphoneShowcaseSection: React.FC<SmartphoneShowcaseSectionProps>
                       className="w-11 h-11 p-2.5 rounded-xl flex items-center justify-center mb-4 border border-white/10 shrink-0"
                       style={{ backgroundColor: `${item.accent}18` }}
                     >
-                      <Icon className="w-[22px] h-[22px]" style={{ color: item.accent }} />
+                      <Icon className="w-[1.375rem] h-[1.375rem]" style={{ color: item.accent }} />
                     </div>
                     <h3 className="text-xl font-orbitron font-bold text-white mb-2 leading-snug">
                       {item.title}
                     </h3>
-                    <p className="text-[15px] font-sans text-slate-300 leading-relaxed">
+                    <p className="text-[0.9375rem] font-sans text-slate-300 leading-relaxed">
                       {item.desc}
                     </p>
                   </div>

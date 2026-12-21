@@ -370,7 +370,7 @@ export const SkillsSection: React.FC = () => {
                               />
                             </div>
 
-                            <p className="text-[15px] text-slate-300 font-sans leading-relaxed mb-5">
+                            <p className="text-[0.9375rem] text-slate-300 font-sans leading-relaxed mb-5">
                               {skill.description}
                             </p>
                           </div>
@@ -380,7 +380,7 @@ export const SkillsSection: React.FC = () => {
                             {skill.tags.map((tag) => (
                               <span
                                 key={tag}
-                                className="text-[13px] font-mono px-2.5 py-1 rounded-md bg-[#05060A]/90 text-slate-200 border border-white/5"
+                                className="text-[0.8125rem] font-mono px-2.5 py-1 rounded-md bg-[#05060A]/90 text-slate-200 border border-white/5"
                               >
                                 #{tag}
                               </span>

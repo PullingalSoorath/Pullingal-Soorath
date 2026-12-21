@@ -77,7 +77,7 @@ export const AboutSection: React.FC = () => {
                     <p className="text-base font-mono text-[#00F5FF]">
                       Flutter Developer &bull; UI/UX Designer &bull; Web Designer
                     </p>
-                    <p className="text-[13px] font-mono text-emerald-400 mt-0.5">
+                    <p className="text-[0.8125rem] font-mono text-emerald-400 mt-0.5">
                       Still Achieving New Technologies and Skills
                     </p>
                   </div>
@@ -91,7 +91,7 @@ export const AboutSection: React.FC = () => {
                 </p>
               </div>
 
-              <div className="pt-5 border-t border-white/10 flex flex-col gap-3.5 font-mono text-[15px]">
+              <div className="pt-5 border-t border-white/10 flex flex-col gap-3.5 font-mono text-[0.9375rem]">
                 {/* Location */}
                 <div className="flex items-start sm:items-center justify-between gap-3 text-slate-200">
                   <span className="flex items-center gap-2 text-slate-400 shrink-0">
@@ -186,7 +186,7 @@ export const AboutSection: React.FC = () => {
                     setActiveTab(tab.id as typeof activeTab);
                   }}
                   onMouseEnter={() => sound.playHover()}
-                  className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-[15px] font-mono transition-all whitespace-nowrap ${
+                  className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-[0.9375rem] font-mono transition-all whitespace-nowrap ${
                     isActive
                       ? 'bg-[#00F5FF]/15 text-[#00F5FF] border border-[#00F5FF]/40 shadow-[0_0_15px_rgba(0,245,255,0.2)]'
                       : 'text-slate-300 hover:text-white hover:bg-white/5'
@@ -220,15 +220,15 @@ export const AboutSection: React.FC = () => {
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3">
                   <div className="bg-[#05060A]/80 p-4 rounded-xl border border-white/5 h-full flex flex-col">
                     <div className="text-sm font-mono text-[#00F5FF] font-semibold mb-1.5">REAL-TIME APPS</div>
-                    <p className="text-[15px] text-slate-300 leading-relaxed">Firebase Auth, Firestore, Cloud messaging, group chat.</p>
+                    <p className="text-[0.9375rem] text-slate-300 leading-relaxed">Firebase Auth, Firestore, Cloud messaging, group chat.</p>
                   </div>
                   <div className="bg-[#05060A]/80 p-4 rounded-xl border border-white/5 h-full flex flex-col">
                     <div className="text-sm font-mono text-[#3D5AFE] font-semibold mb-1.5">STATE CONTROL</div>
-                    <p className="text-[15px] text-slate-300 leading-relaxed">BLoC, Provider, Shared Preferences, SQFlite & Hive.</p>
+                    <p className="text-[0.9375rem] text-slate-300 leading-relaxed">BLoC, Provider, Shared Preferences, SQFlite & Hive.</p>
                   </div>
                   <div className="bg-[#05060A]/80 p-4 rounded-xl border border-white/5 h-full flex flex-col">
                     <div className="text-sm font-mono text-[#7C4DFF] font-semibold mb-1.5">HIGH-FIDELITY UI</div>
-                    <p className="text-[15px] text-slate-300 leading-relaxed">Figma & Adobe XD to pixel-perfect Flutter widget trees.</p>
+                    <p className="text-[0.9375rem] text-slate-300 leading-relaxed">Figma & Adobe XD to pixel-perfect Flutter widget trees.</p>
                   </div>
                 </div>
               </div>
@@ -280,11 +280,11 @@ export const AboutSection: React.FC = () => {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
                   <div className="p-4 bg-[#05060A]/60 rounded-xl border border-white/5 h-full flex flex-col">
                     <div className="font-mono text-sm font-semibold text-[#00F5FF] mb-1.5">Self-Directed Learning</div>
-                    <p className="text-[15px] text-slate-300 leading-relaxed">Proven ability to rapidly absorb new technologies and frameworks.</p>
+                    <p className="text-[0.9375rem] text-slate-300 leading-relaxed">Proven ability to rapidly absorb new technologies and frameworks.</p>
                   </div>
                   <div className="p-4 bg-[#05060A]/60 rounded-xl border border-white/5 h-full flex flex-col">
                     <div className="font-mono text-sm font-semibold text-[#7C4DFF] mb-1.5">Effective Communication</div>
-                    <p className="text-[15px] text-slate-300 leading-relaxed">Collaborating in team sprints, code reviews, and stakeholder syncs.</p>
+                    <p className="text-[0.9375rem] text-slate-300 leading-relaxed">Collaborating in team sprints, code reviews, and stakeholder syncs.</p>
                   </div>
                 </div>
               </div>

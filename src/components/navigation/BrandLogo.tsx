@@ -27,7 +27,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({ className = 'h-9', showTex
               <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500" />
             </span>
           </div>
-          <span className="text-[13px] font-mono text-slate-300 hidden lg:inline tracking-tight whitespace-nowrap">
+          <span className="text-[0.8125rem] font-mono text-slate-300 hidden lg:inline tracking-tight whitespace-nowrap">
             Flutter Dev &bull; UI/UX &bull; Web
           </span>
         </div>

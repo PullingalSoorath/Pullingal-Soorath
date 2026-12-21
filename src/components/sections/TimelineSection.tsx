@@ -157,7 +157,7 @@ export const TimelineSection: React.FC = () => {
                     </div>
 
                     <div className="flex-1 min-w-0">
-                      <div className="flex flex-wrap items-center justify-between gap-2 text-[13px] font-mono mb-1">
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-[0.8125rem] font-mono mb-1">
                         <span
                           className="font-bold uppercase tracking-wider"
                           style={{ color: m.color }}
@@ -231,7 +231,7 @@ export const TimelineSection: React.FC = () => {
                       EXECUTION HIGHLIGHTS & OUTCOMES
                     </h5>
                     {active.achievements.map((ach, i) => (
-                      <div key={i} className="flex items-start gap-3 text-[15px] sm:text-base text-slate-200 leading-7">
+                      <div key={i} className="flex items-start gap-3 text-[0.9375rem] sm:text-base text-slate-200 leading-7">
                         <span className="w-2 h-2 rounded-full bg-[#00F5FF] mt-2.5 shrink-0" />
                         <span>{ach}</span>
                       </div>

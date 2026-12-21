@@ -21,9 +21,27 @@
     font-size: 16px;
   }
 
+  /* Match 80% browser zoom proportions uniformly at 100% zoom on desktop */
+  @media (min-width: 1024px) {
+    html {
+      font-size: 12.8px;
+    }
+  }
+
   body {
     font-size: 1rem;
     line-height: 1.65;
+  }
+
+  /* Preserve crisp native px font tokens inside the fixed-width interactive phone chassis */
+  .smartphone-native-scale {
+    --text-xs: 12px;
+    --text-sm: 14px;
+    --text-base: 16px;
+    --text-lg: 18px;
+    --text-xl: 20px;
+    --text-2xl: 24px;
+    --text-3xl: 30px;
   }
 
   /* Custom Cyber Scrollbar */

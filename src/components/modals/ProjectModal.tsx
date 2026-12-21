@@ -358,7 +358,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) 
             </div>
 
             {/* Dynamic Body Copy */}
-            <p className="text-sm sm:text-[15px] text-slate-200 font-sans leading-relaxed text-center max-w-md mx-auto mb-6">
+            <p className="text-sm sm:text-[0.9375rem] text-slate-200 font-sans leading-relaxed text-center max-w-md mx-auto mb-6">
               {restrictedMode === 'demo'
                 ? 'THANUSREE Hospital Management & POS Suite is an active, real-world clinical system handling live hospital operations. Public demo access is disabled to protect patient privacy and live business data.'
                 : 'This repository is proprietary and protected under client confidentiality. The source code cannot be shared publicly.'}
@@ -386,7 +386,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) 
                 type="button"
                 onClick={handleRequestWalkthrough}
                 onMouseEnter={() => sound.playHover()}
-                className="w-full sm:flex-1 py-3 px-5 rounded-xl font-mono text-xs sm:text-[13px] font-bold tracking-wider text-black bg-gradient-to-r from-[#00F5FF] via-[#3D5AFE] to-[#7C4DFF] hover:brightness-110 active:scale-[0.98] transition-all flex items-center justify-center gap-2 shadow-[0_0_24px_rgba(0,245,255,0.35)] cursor-pointer"
+                className="w-full sm:flex-1 py-3 px-5 rounded-xl font-mono text-xs sm:text-[0.8125rem] font-bold tracking-wider text-black bg-gradient-to-r from-[#00F5FF] via-[#3D5AFE] to-[#7C4DFF] hover:brightness-110 active:scale-[0.98] transition-all flex items-center justify-center gap-2 shadow-[0_0_24px_rgba(0,245,255,0.35)] cursor-pointer"
               >
                 <span>REQUEST PRIVATE WALKTHROUGH</span>
                 <ArrowRight className="w-4 h-4" />
@@ -396,7 +396,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) 
                 type="button"
                 onClick={closeRestrictedAlert}
                 onMouseEnter={() => sound.playHover()}
-                className="w-full sm:w-auto py-3 px-5 rounded-xl font-mono text-xs sm:text-[13px] font-semibold tracking-wider text-slate-200 bg-white/5 border border-white/15 hover:border-[#00F5FF]/50 hover:text-white hover:shadow-[0_0_16px_rgba(0,245,255,0.18)] transition-all cursor-pointer whitespace-nowrap"
+                className="w-full sm:w-auto py-3 px-5 rounded-xl font-mono text-xs sm:text-[0.8125rem] font-semibold tracking-wider text-slate-200 bg-white/5 border border-white/15 hover:border-[#00F5FF]/50 hover:text-white hover:shadow-[0_0_16px_rgba(0,245,255,0.18)] transition-all cursor-pointer whitespace-nowrap"
               >
                 ACKNOWLEDGE / CLOSE
               </button>

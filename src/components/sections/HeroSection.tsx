@@ -459,9 +459,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenCVModal, onNavig
         {/* Subtle Scanline Texture */}
         <div className="absolute inset-0 scanlines opacity-15 pointer-events-none" />
 
-        {/* Wide Full-Screen Overlay Container (Edge-to-Edge with Generous Padding) */}
-        <div className="relative z-20 h-full w-full px-6 sm:px-10 lg:px-14 xl:px-20 2xl:px-24 flex items-center">
-          <div className="relative w-full max-w-3xl xl:max-w-4xl pr-0 md:pr-24">
+        {/* Wide Full-Screen Overlay Container: Left-Center with Safe Navbar & Bottom HUD Clearance */}
+        <div className="relative z-20 h-full w-full px-6 md:px-12 lg:px-16 pt-24 md:pt-28 pb-24 flex flex-col justify-center items-start">
+          <div className="relative w-full max-w-3xl xl:max-w-4xl pr-0 md:pr-24 grid grid-cols-1 items-center">
             {CHAPTERS.map((chapter, idx) => {
               const Icon = chapter.icon;
               const isFirst = idx === 0;
@@ -477,14 +477,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenCVModal, onNavig
               return (
                 <div
                   key={chapter.id}
-                  className={`${
-                    isFirst ? 'relative' : 'absolute inset-x-0 top-1/2 -translate-y-1/2'
-                  } will-change-transform`}
+                  className="col-start-1 row-start-1 flex flex-col items-start justify-center will-change-transform"
                   style={{
                     opacity,
-                    transform: isFirst
-                      ? `translate3d(0, ${translateY}px, 0) scale(${scale})`
-                      : `translate3d(0, calc(-50% + ${translateY}px), 0) scale(${scale})`,
+                    transform: `translate3d(0, ${translateY}px, 0) scale(${scale})`,
                     pointerEvents: isInteractive ? 'auto' : 'none',
                   }}
                 >
@@ -533,7 +529,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenCVModal, onNavig
                     {chapter.tags.map((tag) => (
                       <span
                         key={tag}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-slate-950/70 backdrop-blur-md border border-white/15 text-xs sm:text-[13px] font-mono text-slate-200 tracking-wide"
+                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-slate-950/70 backdrop-blur-md border border-white/15 text-xs sm:text-[0.8125rem] font-mono text-slate-200 tracking-wide"
                       >
                         <span className="w-1.5 h-1.5 rounded-full bg-[#00F5FF]" />
                         {tag}

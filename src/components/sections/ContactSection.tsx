@@ -353,7 +353,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onOpenCVModal })
               <h3 className="text-2xl font-bold font-space text-white mb-2">
                 Send Direct Transmission
               </h3>
-              <p className="text-[15px] font-mono text-slate-300 mb-6">
+              <p className="text-[0.9375rem] font-mono text-slate-300 mb-6">
                 Deliver an inquiry directly into Pullingal Soorath&apos;s communication queue.
               </p>
 
@@ -376,13 +376,13 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onOpenCVModal })
 
                   {submittedInfo && (
                     <div className="p-4 rounded-xl bg-black/50 border border-white/10 font-mono text-sm text-slate-200 text-left space-y-1.5">
-                      <div className="text-[13px] text-slate-300">
+                      <div className="text-[0.8125rem] text-slate-300">
                         <strong className="text-white">Firestore Collection:</strong> messages
                       </div>
-                      <div className="text-[13px] text-slate-300">
+                      <div className="text-[0.8125rem] text-slate-300">
                         <strong className="text-[#00F5FF]">Field [{submittedInfo.name}]:</strong>
                       </div>
-                      <div className="pl-3 border-l-2 border-[#00F5FF]/40 text-[13px] space-y-1">
+                      <div className="pl-3 border-l-2 border-[#00F5FF]/40 text-[0.8125rem] space-y-1">
                         <div>&bull; <span className="text-slate-400">name:</span> <span className="text-white font-bold">{submittedInfo.name}</span></div>
                         <div>&bull; <span className="text-slate-400">email / phone:</span> <span className="text-[#00F5FF]">{submittedInfo.email}</span></div>
                         <div>&bull; <span className="text-slate-400">message:</span> <span className="text-slate-200">{submittedInfo.message}</span></div>
@@ -455,7 +455,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onOpenCVModal })
                     type="submit"
                     disabled={isSubmitting}
                     onMouseEnter={() => sound.playHover()}
-                    className="w-full py-3.5 px-6 rounded-xl font-mono text-[15px] font-semibold text-black bg-gradient-to-r from-[#00F5FF] via-[#3D5AFE] to-[#7C4DFF] hover:brightness-110 active:scale-98 transition-all flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(0,245,255,0.3)] disabled:opacity-50"
+                    className="w-full py-3.5 px-6 rounded-xl font-mono text-[0.9375rem] font-semibold text-black bg-gradient-to-r from-[#00F5FF] via-[#3D5AFE] to-[#7C4DFF] hover:brightness-110 active:scale-98 transition-all flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(0,245,255,0.3)] disabled:opacity-50"
                   >
                     {isSubmitting ? (
                       <>
