@@ -103,14 +103,12 @@ export const AboutSection: React.FC = () => {
 
               <div>
                 <div className="flex items-center gap-4 mb-5">
-                  <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#00F5FF] via-[#3D5AFE] to-[#7C4DFF] p-0.5 shadow-[0_0_20px_rgba(0,245,255,0.3)] shrink-0">
-                    <div className="w-full h-full bg-[#070A12] rounded-2xl flex items-center justify-center p-1">
-                      <img
-                        src="./ps-logo.png"
-                        alt="Pullingal Soorath Logo"
-                        className="w-full h-full object-contain"
-                      />
-                    </div>
+                  <div className="rotating-blue-active w-16 h-16 rounded-2xl bg-[#070A12] border border-[#00F5FF]/20 shadow-[0_0_20px_rgba(0,245,255,0.3)] shrink-0 flex items-center justify-center p-1.5 overflow-hidden">
+                    <img
+                      src="./ps-logo.png"
+                      alt="Pullingal Soorath Logo"
+                      className="w-full h-full object-contain relative z-10"
+                    />
                   </div>
                   <div>
                     <h3 className="text-2xl sm:text-3xl font-bold font-space text-white">Pullingal Soorath</h3>

@@ -53,7 +53,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCVModal, onNavigate }) => 
   return (
     <>
       <header
-        className={`fixed top-3 sm:top-4 left-0 right-0 z-40 px-3 sm:px-6 lg:px-10 xl:px-14 transition-all duration-300 ${
+        className={`fixed top-3 sm:top-4 left-0 right-0 z-[46] px-3 sm:px-6 lg:px-10 xl:px-14 transition-all duration-300 ${
           isScrolled ? 'translate-y-0' : 'translate-y-0.5'
         }`}
       >
@@ -169,7 +169,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCVModal, onNavigate }) => 
       {mobileMenuOpen && (
         <div
           data-lenis-prevent
-          className="fixed inset-0 z-30 bg-[#05060A]/95 backdrop-blur-3xl lg:hidden pt-24 px-5 sm:px-8 flex flex-col justify-between pb-8 overflow-y-auto animate-fadeIn"
+          className="fixed inset-0 z-[45] bg-[#05060A]/95 backdrop-blur-3xl lg:hidden pt-24 px-5 sm:px-8 flex flex-col justify-between pb-8 overflow-y-auto animate-fadeIn"
         >
           <div className="flex flex-col gap-2.5">
             <div className="text-xs font-mono text-slate-400 pb-2.5 border-b border-white/10 flex items-center justify-between">

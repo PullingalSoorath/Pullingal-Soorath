@@ -21,6 +21,13 @@ const easeWeightedInOut = (t: number) =>
 
 export function App() {
   const [isCVModalOpen, setIsCVModalOpen] = useState(false);
+  const [isUnder600, setIsUnder600] = useState(
+    () => typeof window !== 'undefined' && window.innerWidth < 600
+  );
+  const [mobileHeroActive, setMobileHeroActive] = useState(
+    () => typeof window !== 'undefined' && window.innerWidth < 600
+  );
+  const [mobileHeroFrame, setMobileHeroFrame] = useState(0);
   const [heroPromptState, setHeroPromptState] = useState<{
     visible: boolean;
     scrollStep: 0 | 1;
@@ -31,41 +38,95 @@ export function App() {
     settledAt: number | null;
     unlocked: boolean;
   }>({ settledAt: null, unlocked: false });
+  const isExitingHeroRef = useRef(false);
+  const mobileExitTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const isMobileHeroLocked = isUnder600 && mobileHeroActive;
+
+  // Track < 600px viewport breakpoint cleanly
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 599px)');
+    const syncBreakpoint = () => {
+      const narrow = mq.matches;
+      setIsUnder600(narrow);
+      if (!narrow) {
+        isExitingHeroRef.current = false;
+      }
+    };
+    syncBreakpoint();
+    mq.addEventListener('change', syncBreakpoint);
+    return () => mq.removeEventListener('change', syncBreakpoint);
+  }, []);
 
   // Universal smooth navigation handler (Navbar, Footer, Hero CTAs, Modals)
-  const handleNavigate = useCallback((sectionId: string) => {
-    const targetId = sectionId === 'contact' ? 'connect' : sectionId;
-    const lenis = lenisRef.current;
+  const handleNavigate = useCallback(
+    (sectionId: string) => {
+      const targetId = sectionId === 'contact' ? 'connect' : sectionId;
+      const lenis = lenisRef.current;
 
-    if (targetId === 'hero') {
-      heroStateRef.current = { settledAt: null, unlocked: false };
+      if (isUnder600) {
+        if (mobileExitTimerRef.current) {
+          clearTimeout(mobileExitTimerRef.current);
+          mobileExitTimerRef.current = null;
+        }
+
+        if (targetId === 'hero') {
+          isExitingHeroRef.current = false;
+          setMobileHeroFrame(0);
+          setMobileHeroActive(true);
+          window.dispatchEvent(new CustomEvent('hero:set-virtual-frame', { detail: 0 }));
+          window.scrollTo(0, 0);
+          return;
+        }
+
+        isExitingHeroRef.current = true;
+        setMobileHeroActive(false);
+
+        window.requestAnimationFrame(() => {
+          window.requestAnimationFrame(() => {
+            const el = document.getElementById(targetId) || document.getElementById(sectionId);
+            if (el) {
+              window.scrollTo({ top: el.offsetTop, behavior: 'smooth' });
+            }
+            mobileExitTimerRef.current = setTimeout(() => {
+              isExitingHeroRef.current = false;
+            }, 1100);
+          });
+        });
+        return;
+      }
+
+      if (targetId === 'hero') {
+        heroStateRef.current = { settledAt: null, unlocked: false };
+        setHeroPromptState({ visible: false, scrollStep: 0 });
+        if (lenis) {
+          lenis.scrollTo(0, {
+            duration: 1.6,
+            easing: easeWeightedInOut,
+          });
+        } else {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        return;
+      }
+
+      const el = document.getElementById(targetId) || document.getElementById(sectionId);
+      if (!el) return;
+
+      heroStateRef.current.unlocked = true;
       setHeroPromptState({ visible: false, scrollStep: 0 });
+
       if (lenis) {
-        lenis.scrollTo(0, {
+        lenis.scrollTo(el, {
           duration: 1.6,
           easing: easeWeightedInOut,
         });
       } else {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
-      return;
-    }
-
-    const el = document.getElementById(targetId) || document.getElementById(sectionId);
-    if (!el) return;
-
-    heroStateRef.current.unlocked = true;
-    setHeroPromptState({ visible: false, scrollStep: 0 });
-
-    if (lenis) {
-      lenis.scrollTo(el, {
-        duration: 1.6,
-        easing: easeWeightedInOut,
-      });
-    } else {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-  }, []);
+    },
+    [isUnder600]
+  );
 
   const handleProceedFromHero = useCallback(() => {
     handleNavigate('about');
@@ -81,8 +142,61 @@ export function App() {
     return () => window.removeEventListener('portfolio:navigate', onCustomNav);
   }, [handleNavigate]);
 
-  // Single weighted Lenis smooth scroll on desktop/tablet + unlocked native scroll on smartphone (< 768px)
+  // < 600px Virtual Hero Lock + Re-entry from Page 2
   useEffect(() => {
+    if (!isUnder600) {
+      document.documentElement.style.overflow = '';
+      document.body.style.overflow = '';
+      return;
+    }
+
+    if (mobileHeroActive) {
+      document.documentElement.style.overflow = 'hidden';
+      document.body.style.overflow = 'hidden';
+      window.scrollTo(0, 0);
+      return () => {
+        document.documentElement.style.overflow = '';
+        document.body.style.overflow = '';
+      };
+    }
+
+    document.documentElement.style.overflow = '';
+    document.body.style.overflow = '';
+
+    const handleUnlockedScroll = () => {
+      const aboutEl = document.getElementById('about');
+      if (!aboutEl) return;
+
+      if (isExitingHeroRef.current) {
+        if (window.scrollY >= aboutEl.offsetTop - 20) {
+          isExitingHeroRef.current = false;
+          if (mobileExitTimerRef.current) {
+            clearTimeout(mobileExitTimerRef.current);
+            mobileExitTimerRef.current = null;
+          }
+        }
+        return;
+      }
+
+      // Scrolling back up above the top of Page 2 re-engages the fixed Hero lock at frame 240/240
+      if (window.scrollY < aboutEl.offsetTop - 48) {
+        setMobileHeroFrame(239);
+        setMobileHeroActive(true);
+        window.dispatchEvent(new CustomEvent('hero:set-virtual-frame', { detail: 239 }));
+        window.scrollTo(0, 0);
+      }
+    };
+
+    window.addEventListener('scroll', handleUnlockedScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', handleUnlockedScroll);
+    };
+  }, [isUnder600, mobileHeroActive]);
+
+  // >= 600px Lenis smooth scroll + desktop Hero exit gate (untouched for desktop/tablet)
+  useEffect(() => {
+    if (isUnder600) return;
+
     if ('scrollRestoration' in history) {
       history.scrollRestoration = 'manual';
     }
@@ -413,7 +527,12 @@ export function App() {
       lenis?.destroy();
       lenisRef.current = null;
     };
-  }, []);
+  }, [isUnder600]);
+
+  const isPromptVisible = isUnder600
+    ? mobileHeroActive && mobileHeroFrame >= 239
+    : heroPromptState.visible;
+  const isPromptHighlighted = !isUnder600 && heroPromptState.scrollStep === 1;
 
   return (
     <div className="relative min-h-screen bg-[#05060A] text-slate-100 selection:bg-[#00F5FF]/30 selection:text-[#00F5FF]">
@@ -431,36 +550,42 @@ export function App() {
 
       {/* Unified Smooth Continuous Vertical Flow */}
       <main className="relative z-10 flex flex-col">
-        {/* 1. Hero Section (100% Untouched) */}
+        {/* 1. Hero Section */}
         <HeroSection
           onOpenCVModal={() => setIsCVModalOpen(true)}
           onNavigate={handleNavigate}
+          isUnder600={isUnder600}
+          isMobileLocked={isMobileHeroLocked}
+          onMobileFrameChange={setMobileHeroFrame}
         />
 
-        {/* 2. HUMAN ARCHITECTURE BEHIND THE CODE */}
-        <AboutSection />
+        {/* Lower Pages 2-7: hidden while < 600px virtual Hero lock is active so Page 2 can never leak early */}
+        <div className={isMobileHeroLocked ? 'hidden' : 'flex flex-col'}>
+          {/* 2. HUMAN ARCHITECTURE BEHIND THE CODE */}
+          <AboutSection />
 
-        {/* 3. JOURNEY & EDUCATION */}
-        <TimelineSection />
+          {/* 3. JOURNEY & EDUCATION */}
+          <TimelineSection />
 
-        {/* 4. EXPERIENCE MY LIVE PHONE */}
-        <SmartphoneShowcaseSection
-          onOpenCVModal={() => setIsCVModalOpen(true)}
-          onNavigate={handleNavigate}
-        />
+          {/* 4. EXPERIENCE MY LIVE PHONE */}
+          <SmartphoneShowcaseSection
+            onOpenCVModal={() => setIsCVModalOpen(true)}
+            onNavigate={handleNavigate}
+          />
 
-        {/* 5. VERIFIED SKILL MATRIX */}
-        <SkillsSection />
+          {/* 5. VERIFIED SKILL MATRIX */}
+          <SkillsSection />
 
-        {/* 6. FEATURED FLUTTER PROJECTS */}
-        <ProjectsSection />
+          {/* 6. FEATURED FLUTTER PROJECTS */}
+          <ProjectsSection />
 
-        {/* 7. INITIATE CONNECTION */}
-        <ContactSection onOpenCVModal={() => setIsCVModalOpen(true)} />
+          {/* 7. INITIATE CONNECTION */}
+          <ContactSection onOpenCVModal={() => setIsCVModalOpen(true)} />
+        </div>
       </main>
 
       {/* Compact System Footer */}
-      <Footer onNavigate={handleNavigate} />
+      {!isMobileHeroLocked && <Footer onNavigate={handleNavigate} />}
 
       {/* Terminal CV Download Modal */}
       <CVDownloadModal
@@ -471,24 +596,24 @@ export function App() {
       {/* Mandatory "Click here to know more about Me" Button when Hero frames complete */}
       <div
         data-hero-enter-btn
-        aria-hidden={!heroPromptState.visible}
-        className={`fixed bottom-[calc(3.75rem+env(safe-area-inset-bottom))] sm:bottom-16 left-1/2 -translate-x-1/2 z-50 w-[92vw] sm:w-auto flex justify-center transition-opacity duration-300 will-change-[opacity] ${
-          heroPromptState.visible ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+        aria-hidden={!isPromptVisible}
+        className={`fixed bottom-[calc(5.75rem+env(safe-area-inset-bottom))] sm:bottom-16 left-1/2 -translate-x-1/2 z-[42] w-[92vw] sm:w-auto flex justify-center transition-opacity duration-300 will-change-[opacity] ${
+          isPromptVisible ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
         }`}
       >
         <button
           type="button"
-          tabIndex={heroPromptState.visible ? 0 : -1}
+          tabIndex={isPromptVisible ? 0 : -1}
           onClick={handleProceedFromHero}
           className={`group max-w-full flex items-center justify-center gap-2 sm:gap-3 px-4 sm:px-6 py-3 sm:py-3.5 rounded-full backdrop-blur-2xl border transition-colors duration-300 active:scale-95 cursor-pointer ${
-            heroPromptState.scrollStep === 1
+            isPromptHighlighted
               ? 'bg-gradient-to-r from-[#00F5FF] via-[#3D5AFE] to-[#7C4DFF] text-black border-[#00F5FF] shadow-[0_0_38px_rgba(0,245,255,0.65)]'
               : 'bg-[#070a12]/90 text-white border-[#00F5FF]/55 hover:border-[#00F5FF] shadow-[0_0_28px_rgba(0,245,255,0.3)]'
           }`}
         >
           <Sparkles
             className={`w-4 h-4 shrink-0 ${
-              heroPromptState.scrollStep === 1 ? 'text-black' : 'text-[#00F5FF]'
+              isPromptHighlighted ? 'text-black' : 'text-[#00F5FF]'
             }`}
           />
           <span className="font-orbitron font-bold text-xs sm:text-sm tracking-wide truncate">
@@ -496,7 +621,7 @@ export function App() {
           </span>
           <span
             className={`hidden sm:inline-block text-xs font-mono px-2.5 py-0.5 rounded-full whitespace-nowrap shrink-0 ${
-              heroPromptState.scrollStep === 1
+              isPromptHighlighted
                 ? 'bg-black/15 text-black font-bold'
                 : 'bg-[#00F5FF]/15 text-[#00F5FF]'
             }`}
@@ -505,7 +630,7 @@ export function App() {
           </span>
           <ArrowDown
             className={`w-4 h-4 shrink-0 ${
-              heroPromptState.scrollStep === 1 ? 'text-black' : 'text-[#00F5FF]'
+              isPromptHighlighted ? 'text-black' : 'text-[#00F5FF]'
             }`}
           />
         </button>

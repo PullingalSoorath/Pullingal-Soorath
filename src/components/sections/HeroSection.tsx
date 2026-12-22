@@ -14,11 +14,15 @@ import {
 interface HeroSectionProps {
   onOpenCVModal: () => void;
   onNavigate: (sectionId: string) => void;
+  isUnder600?: boolean;
+  isMobileLocked?: boolean;
+  onMobileFrameChange?: (frameIndex: number) => void;
 }
 
 const TOTAL_FRAMES = 240; // 120 frames from assets/hero + 120 frames sampled from assets/hero2
 const MAX_FPS = 50;
-const FRAME_INTERVAL = 1000 / MAX_FPS; // 20ms per frame (50 FPS cap)
+const FRAME_INTERVAL = 1000 / MAX_FPS; // 20ms per frame (50 FPS cap for >= 600px)
+const MOBILE_FRAME_INTERVAL = 1000 / 24; // ~41.67ms per frame (24 FPS cap for < 600px virtual lock)
 const SCROLL_HEIGHT_VH = 620; // Generous vertical scroll runway for smooth 240-frame playback
 
 const getFrameSrc = (index: number): string => {
@@ -159,7 +163,13 @@ function getChapterState(
   };
 }
 
-export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenCVModal, onNavigate }) => {
+export const HeroSection: React.FC<HeroSectionProps> = ({
+  onOpenCVModal,
+  onNavigate,
+  isUnder600 = false,
+  isMobileLocked = false,
+  onMobileFrameChange,
+}) => {
   const sectionRef = useRef<HTMLElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const framesRef = useRef<(HTMLImageElement | null)[]>(new Array(TOTAL_FRAMES).fill(null));
@@ -169,6 +179,13 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenCVModal, onNavig
   const targetProgressRef = useRef<number>(0);
   const smoothProgressRef = useRef<number>(0);
   const rafRef = useRef<number | null>(null);
+  const isUnder600Ref = useRef<boolean>(isUnder600);
+  const isVirtualMobileRef = useRef<boolean>(isUnder600 && isMobileLocked);
+  const onMobileFrameChangeRef = useRef(onMobileFrameChange);
+
+  isUnder600Ref.current = isUnder600;
+  isVirtualMobileRef.current = isUnder600 && isMobileLocked;
+  onMobileFrameChangeRef.current = onMobileFrameChange;
 
   const [progress, setProgress] = useState(0);
   const [loadedCount, setLoadedCount] = useState(0);
@@ -335,8 +352,32 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenCVModal, onNavig
       }
     };
 
+    const onSetVirtualFrame = (e: Event) => {
+      const rawFrame = (e as CustomEvent<number>).detail;
+      if (typeof rawFrame !== 'number' || !Number.isFinite(rawFrame)) return;
+      const clampedFrame = Math.min(TOTAL_FRAMES - 1, Math.max(0, Math.round(rawFrame)));
+      const p = clampedFrame / (TOTAL_FRAMES - 1);
+      targetProgressRef.current = p;
+      smoothProgressRef.current = p;
+      currentFrameRef.current = clampedFrame;
+      if (sectionRef.current) {
+        sectionRef.current.dataset.displayedFrame = String(clampedFrame);
+      }
+      drawFrame(clampedFrame);
+      lastReportedFrame = clampedFrame;
+      setProgress(p);
+      onMobileFrameChangeRef.current?.(clampedFrame);
+      window.dispatchEvent(
+        new CustomEvent('hero:frame-progress', {
+          detail: Math.round(p * 100),
+        })
+      );
+    };
+
     const onResize = () => {
-      updateTargetFromScroll();
+      if (!isUnder600Ref.current) {
+        updateTargetFromScroll();
+      }
       drawFrame(currentFrameRef.current);
     };
 
@@ -349,7 +390,14 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenCVModal, onNavig
     }
 
     const tick = (timestamp: number) => {
-      updateTargetFromScroll();
+      if (!isUnder600Ref.current) {
+        updateTargetFromScroll();
+      } else if (!isVirtualMobileRef.current) {
+        // Unlocked on < 600px (Pages 2-7 visible): keep Hero stage parked cleanly at final frame 240/240
+        targetProgressRef.current = 1;
+      }
+
+      const activeInterval = isVirtualMobileRef.current ? MOBILE_FRAME_INTERVAL : FRAME_INTERVAL;
       const targetFrame = Math.min(
         TOTAL_FRAMES - 1,
         Math.max(0, Math.round(targetProgressRef.current * (TOTAL_FRAMES - 1)))
@@ -371,6 +419,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenCVModal, onNavig
           if (frameIdx !== lastReportedFrame) {
             lastReportedFrame = frameIdx;
             setProgress(nextProgress);
+            onMobileFrameChangeRef.current?.(frameIdx);
             window.dispatchEvent(
               new CustomEvent('hero:frame-progress', {
                 detail: Math.round(nextProgress * 100),
@@ -389,7 +438,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenCVModal, onNavig
           lastDirection = nextDirection;
         }
 
-        if (lastFrameTime === 0 || timestamp - lastFrameTime >= FRAME_INTERVAL) {
+        if (lastFrameTime === 0 || timestamp - lastFrameTime >= activeInterval) {
           frameIdx += nextDirection;
           currentFrameRef.current = frameIdx;
           if (sectionRef.current) {
@@ -398,7 +447,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenCVModal, onNavig
           lastFrameTime =
             lastFrameTime === 0
               ? timestamp
-              : timestamp - Math.min(FRAME_INTERVAL * 0.99, (timestamp - lastFrameTime) % FRAME_INTERVAL);
+              : timestamp - Math.min(activeInterval * 0.99, (timestamp - lastFrameTime) % activeInterval);
 
           if (frameIdx !== lastDrawnIndexRef.current) {
             drawFrame(frameIdx);
@@ -409,6 +458,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenCVModal, onNavig
           if (frameIdx !== lastReportedFrame) {
             lastReportedFrame = frameIdx;
             setProgress(nextProgress);
+            onMobileFrameChangeRef.current?.(frameIdx);
             window.dispatchEvent(
               new CustomEvent('hero:frame-progress', {
                 detail: Math.round(nextProgress * 100),
@@ -421,19 +471,95 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenCVModal, onNavig
       rafRef.current = window.requestAnimationFrame(tick);
     };
 
-    updateTargetFromScroll();
+    if (!isUnder600Ref.current) {
+      updateTargetFromScroll();
+    }
     window.addEventListener('scroll', updateTargetFromScroll, { passive: true });
     window.addEventListener('resize', onResize, { passive: true });
     window.addEventListener('hero:sync-target', onSyncTarget);
+    window.addEventListener('hero:set-virtual-frame', onSetVirtualFrame);
     rafRef.current = window.requestAnimationFrame(tick);
 
     return () => {
       window.removeEventListener('scroll', updateTargetFromScroll);
       window.removeEventListener('resize', onResize);
       window.removeEventListener('hero:sync-target', onSyncTarget);
+      window.removeEventListener('hero:set-virtual-frame', onSetVirtualFrame);
       if (rafRef.current !== null) window.cancelAnimationFrame(rafRef.current);
     };
   }, [drawFrame]);
+
+  // Virtual touch/wheel progress driver strictly for locked < 600px smartphone Hero
+  useEffect(() => {
+    if (!isUnder600 || !isMobileLocked) return;
+    const section = sectionRef.current;
+    if (!section) return;
+
+    let lastTouchY: number | null = null;
+
+    const applyVirtualDelta = (deltaY: number) => {
+      const swipeRange = Math.max(900, window.innerHeight * 2.1);
+      const step = deltaY / swipeRange;
+
+      // Instant direction reversal relative to currently displayed frame
+      if (deltaY < 0 && targetProgressRef.current > smoothProgressRef.current + 0.015) {
+        targetProgressRef.current = smoothProgressRef.current;
+      } else if (deltaY > 0 && targetProgressRef.current < smoothProgressRef.current - 0.015) {
+        targetProgressRef.current = smoothProgressRef.current;
+      }
+
+      targetProgressRef.current = Math.max(0, Math.min(1, targetProgressRef.current + step));
+    };
+
+    const handleTouchStart = (e: TouchEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target && target.closest('[data-hero-enter-btn]')) {
+        lastTouchY = null;
+        return;
+      }
+      lastTouchY = e.touches[0]?.clientY ?? null;
+    };
+
+    const handleTouchMove = (e: TouchEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target && target.closest('[data-hero-enter-btn]')) return;
+      const currentTouchY = e.touches[0]?.clientY;
+      if (currentTouchY === undefined) return;
+      if (lastTouchY === null) {
+        lastTouchY = currentTouchY;
+        return;
+      }
+
+      e.preventDefault();
+      const deltaY = lastTouchY - currentTouchY; // > 0 = swipe UP (advance), < 0 = swipe DOWN (rewind)
+      lastTouchY = currentTouchY;
+      applyVirtualDelta(deltaY);
+    };
+
+    const handleTouchEnd = () => {
+      lastTouchY = null;
+    };
+
+    const handleWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      if (Math.abs(e.deltaY) < 1) return;
+      applyVirtualDelta(e.deltaY);
+    };
+
+    section.addEventListener('touchstart', handleTouchStart, { passive: true });
+    section.addEventListener('touchmove', handleTouchMove, { passive: false });
+    section.addEventListener('touchend', handleTouchEnd, { passive: true });
+    section.addEventListener('touchcancel', handleTouchEnd, { passive: true });
+    section.addEventListener('wheel', handleWheel, { passive: false });
+
+    return () => {
+      section.removeEventListener('touchstart', handleTouchStart);
+      section.removeEventListener('touchmove', handleTouchMove);
+      section.removeEventListener('touchend', handleTouchEnd);
+      section.removeEventListener('touchcancel', handleTouchEnd);
+      section.removeEventListener('wheel', handleWheel);
+    };
+  }, [isUnder600, isMobileLocked]);
 
   const jumpToProgress = (targetP: number) => {
     const section = sectionRef.current;
@@ -460,15 +586,29 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenCVModal, onNavig
   const loadPercent = Math.round((loadedCount / TOTAL_FRAMES) * 100);
   const isFullyLoaded = loadedCount >= TOTAL_FRAMES;
 
+  const isVirtualMobileLocked = isUnder600 && isMobileLocked;
+
   return (
     <section
       id="hero"
       ref={sectionRef}
-      className="relative w-full bg-[#05060A] touch-pan-y"
-      style={{ height: `${SCROLL_HEIGHT_VH}vh` }}
+      className={
+        isVirtualMobileLocked
+          ? 'fixed inset-0 h-[100dvh] w-full z-40 overflow-hidden bg-[#05060A] touch-none overscroll-y-none'
+          : isUnder600
+          ? 'relative w-full h-[100dvh] overflow-hidden bg-[#05060A]'
+          : 'relative w-full bg-[#05060A] touch-pan-y'
+      }
+      style={isUnder600 ? undefined : { height: `${SCROLL_HEIGHT_VH}vh` }}
     >
       {/* Sticky Full-Viewport Stage (100dvh prevents mobile/WebView toolbar clipping & flicker) */}
-      <div className="sticky top-0 h-[100dvh] w-full overflow-hidden bg-[#05060A] touch-pan-y">
+      <div
+        className={
+          isUnder600
+            ? 'relative h-full w-full overflow-hidden bg-[#05060A]'
+            : 'sticky top-0 h-[100dvh] w-full overflow-hidden bg-[#05060A] touch-pan-y'
+        }
+      >
         {/* Instant CSS fallback frame while canvas initializes */}
         <img
           src={getFrameSrc(0)}
@@ -541,7 +681,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenCVModal, onNavig
                     isFirst
                       ? 'justify-end items-center pb-2 md:pb-10 lg:pb-2'
                       : isLast
-                      ? 'justify-end items-center pb-14 min-[600px]:pb-0 min-[600px]:justify-center min-[600px]:items-start'
+                      ? 'justify-end items-center pb-16 min-[600px]:pb-0 min-[600px]:justify-center min-[600px]:items-start'
                       : 'justify-end items-center pb-2 min-[600px]:pb-0 min-[600px]:justify-center min-[600px]:items-start'
                   }`}
                   style={{ pointerEvents: isInteractive ? 'auto' : 'none' }}
