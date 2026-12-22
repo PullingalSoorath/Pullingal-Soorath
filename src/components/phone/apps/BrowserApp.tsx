@@ -207,7 +207,7 @@ export const BrowserApp: React.FC = () => {
                   Fast on all platforms with ahead-of-time (AOT) machine code compilation for ARM64 and x64 architectures.
                 </p>
                 <div className="p-3 bg-black rounded-xl border border-white/10 font-mono text-[10px] text-[#00F5FF]">
-                  <code>void main() =&gt; runApp(const SoorathApp());</code>
+                  <code>void main() =&gt; runApp(const PullingalSoorathApp());</code>
                 </div>
               </div>
             )}

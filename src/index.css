@@ -490,6 +490,17 @@
   }
 }
 
+/* Unselected phone chassis passes vertical touch swipes through to webpage scrolling */
+.phone-unselected-pass,
+.phone-unselected-pass * {
+  touch-action: pan-y !important;
+}
+
+.phone-unselected-pass .overflow-y-auto {
+  overflow-y: hidden !important;
+  overscroll-behavior: auto !important;
+}
+
 /* Preserve inner app vertical touch scrolling when the phone chassis locks page scroll */
 .phone-selected-lock .overflow-y-auto {
   touch-action: pan-y;

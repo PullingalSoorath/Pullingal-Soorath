@@ -37,7 +37,6 @@ interface Chapter {
   status: string;
   range: [number, number];
   jumpTo: number;
-  eyebrow?: string;
   titleLine1: string;
   titleLine2: string;
   subtitle: string;
@@ -68,7 +67,6 @@ const CHAPTERS: Chapter[] = [
     status: 'APPROACHING CORE',
     range: [0.19, 0.38],
     jumpTo: 0.28,
-    eyebrow: '01 // FLUTTER • UI/UX • WEB DESIGN',
     titleLine1: 'FLUTTER DEVELOPER',
     titleLine2: 'UI/UX & WEB DESIGNER',
     subtitle:
@@ -83,7 +81,6 @@ const CHAPTERS: Chapter[] = [
     status: 'ENGAGING HANDLE',
     range: [0.38, 0.56],
     jumpTo: 0.47,
-    eyebrow: '02 // DESIGN & SYSTEMS',
     titleLine1: 'WHERE CODE',
     titleLine2: 'MEETS MOTION',
     subtitle:
@@ -98,7 +95,6 @@ const CHAPTERS: Chapter[] = [
     status: 'VAULT UNLOCKED',
     range: [0.56, 0.78],
     jumpTo: 0.67,
-    eyebrow: '03 // ACCESS GRANTED',
     titleLine1: 'EXPLORE THE',
     titleLine2: 'PORTFOLIO',
     subtitle:
@@ -113,7 +109,6 @@ const CHAPTERS: Chapter[] = [
     status: 'ACCESS GRANTED',
     range: [0.78, 1.01],
     jumpTo: 1.0,
-    eyebrow: '04 // BEYOND BOUNDARIES',
     titleLine1: "I'M THINKING FOR",
     titleLine2: 'OUR FUTURE WORLD',
     subtitle:
@@ -663,7 +658,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         <div className="relative z-20 h-full w-full px-5 sm:px-8 md:px-12 lg:px-14 pt-24 pb-20 md:pt-28 md:pb-10">
           <div className="relative w-full h-full">
             {CHAPTERS.map((chapter, idx) => {
-              const Icon = chapter.icon;
               const isFirst = idx === 0;
               const isLast = idx === CHAPTERS.length - 1;
               const { opacity, translateY, scale } = getChapterState(
@@ -697,16 +691,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                       transform: `translate3d(0, ${translateY}px, 0) scale(${scale})`,
                     }}
                   >
-                    {/* Eyebrow Pill */}
-                    {chapter.eyebrow && (
-                      <div className="inline-flex items-center gap-2 px-2.5 sm:px-3.5 py-1 rounded-full bg-slate-950/75 backdrop-blur-md border border-[#00F5FF]/35 mb-2.5 sm:mb-3.5 shadow-[0_0_22px_rgba(0,245,255,0.2)] max-w-full">
-                        <Icon className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#00F5FF] shrink-0" />
-                        <span className="text-[10px] sm:text-xs font-mono font-semibold tracking-[0.12em] sm:tracking-[0.16em] text-[#00F5FF] uppercase truncate">
-                          {chapter.eyebrow}
-                        </span>
-                      </div>
-                    )}
-
                     {/* Bold Typography: One-Line Bottom-Center on Desktop/Tablet for Name Slide */}
                     {isFirst ? (
                       <h1 className="text-[clamp(1.75rem,6.5vw,3rem)] md:text-[3rem] lg:text-[4rem] xl:text-[4.75rem] md:whitespace-nowrap font-extrabold font-orbitron tracking-tight leading-[1.06] mb-2.5 sm:mb-3 md:mb-2">

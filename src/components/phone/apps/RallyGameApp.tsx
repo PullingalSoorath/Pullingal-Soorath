@@ -1543,7 +1543,7 @@ export const RallyGameApp: React.FC<RallyGameAppProps> = ({ isTablet: _isTablet 
             <div className="text-left text-xs">
               <div className="text-slate-400 text-[10px] uppercase font-bold tracking-wider">World Record</div>
               <div className="font-bold text-amber-300">
-                {worldRecord ? `${worldRecord.name} — ${worldRecord.score.toLocaleString()} pts` : 'S. Pullingal — 18,500 pts'}
+                {worldRecord ? `${worldRecord.name} — ${worldRecord.score.toLocaleString()} pts` : 'Pullingal Soorath — 18,500 pts'}
               </div>
             </div>
           </div>

@@ -109,11 +109,11 @@ export const SmartPhoneView: React.FC<SmartPhoneViewProps> = ({
   const lastScrollTimeRef = useRef(0);
   const scrollResetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Click outside or Escape to deselect phone & restore normal page scroll
+  // Click/tap outside or Escape to deselect phone & restore normal webpage scroll
   useEffect(() => {
     if (!isPhoneSelected) return;
 
-    const handleOutsidePointerDown = (e: PointerEvent) => {
+    const handleOutsideTap = (e: Event) => {
       const target = e.target as Node | null;
       if (phoneChassisRef.current && target && !phoneChassisRef.current.contains(target)) {
         setIsPhoneSelected(false);
@@ -126,11 +126,71 @@ export const SmartPhoneView: React.FC<SmartPhoneViewProps> = ({
       }
     };
 
-    document.addEventListener('pointerdown', handleOutsidePointerDown, true);
+    document.addEventListener('pointerdown', handleOutsideTap, true);
+    document.addEventListener('touchstart', handleOutsideTap, true);
     window.addEventListener('keydown', handleKeyDown);
     return () => {
-      document.removeEventListener('pointerdown', handleOutsidePointerDown, true);
+      document.removeEventListener('pointerdown', handleOutsideTap, true);
+      document.removeEventListener('touchstart', handleOutsideTap, true);
       window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isPhoneSelected]);
+
+  // While phone is selected on touchscreens, contain scrolling strictly inside scrollable phone apps
+  // and prevent webpage scrolling even on non-scrollable screens or at inner scroll boundaries
+  useEffect(() => {
+    if (!isPhoneSelected) return;
+    const chassis = phoneChassisRef.current;
+    if (!chassis) return;
+
+    let lastY = 0;
+
+    const findScrollableInPhone = (startNode: EventTarget | null): HTMLElement | null => {
+      let node = startNode instanceof HTMLElement ? startNode : null;
+      while (node && chassis.contains(node)) {
+        if (
+          node.classList.contains('overflow-y-auto') &&
+          node.scrollHeight > node.clientHeight + 1
+        ) {
+          return node;
+        }
+        node = node.parentElement;
+      }
+      return null;
+    };
+
+    const onTouchStart = (e: TouchEvent) => {
+      if (e.touches.length === 1) {
+        lastY = e.touches[0].clientY;
+      }
+    };
+
+    const onTouchMove = (e: TouchEvent) => {
+      if (e.touches.length !== 1) return;
+      const currentY = e.touches[0].clientY;
+      const deltaY = lastY - currentY; // > 0 = swiping up (scroll down)
+      lastY = currentY;
+
+      const scroller = findScrollableInPhone(e.target);
+      if (scroller) {
+        const canScrollDown = deltaY > 0 && scroller.scrollTop + scroller.clientHeight < scroller.scrollHeight - 1;
+        const canScrollUp = deltaY < 0 && scroller.scrollTop > 1;
+        if (canScrollDown || canScrollUp) {
+          e.stopPropagation();
+          return;
+        }
+      }
+
+      // Prevent webpage scroll when touching non-scrollable phone UI or hitting inner app bounds
+      e.preventDefault();
+      e.stopPropagation();
+    };
+
+    chassis.addEventListener('touchstart', onTouchStart, { passive: true });
+    chassis.addEventListener('touchmove', onTouchMove, { passive: false });
+    return () => {
+      chassis.removeEventListener('touchstart', onTouchStart);
+      chassis.removeEventListener('touchmove', onTouchMove);
     };
   }, [isPhoneSelected]);
 
@@ -566,14 +626,14 @@ export const SmartPhoneView: React.FC<SmartPhoneViewProps> = ({
               marginTop: !isLandscape ? `${(effectiveScale - 1) * 340}px` : '0px',
               marginBottom: !isLandscape ? `${(effectiveScale - 1) * 340}px` : '0px',
               marginRight: !isLandscape ? `${(effectiveScale - 1) * 160}px` : '0px',
-              touchAction: isPhoneSelected ? 'none' : undefined,
+              touchAction: isPhoneSelected ? 'none' : 'pan-y',
               transition:
                 'width 2000ms cubic-bezier(0.32, 0.72, 0, 1), height 2000ms cubic-bezier(0.32, 0.72, 0, 1), transform 2000ms cubic-bezier(0.32, 0.72, 0, 1), margin 2000ms cubic-bezier(0.32, 0.72, 0, 1), border-color 0.25s ease, box-shadow 0.25s ease',
             }}
             className={`relative select-none preserve-3d will-change-transform bg-gradient-to-b from-[#181c26] via-[#0d1017] to-[#121620] p-2.5 flex flex-col justify-between overflow-hidden ${
               isPhoneSelected
                 ? 'phone-selected-lock border-2 border-[#00F5FF]/30 shadow-[0_0_26px_rgba(0,245,255,0.35),0_25px_80px_rgba(0,0,0,0.95)]'
-                : 'border-[3px] border-[#2a3040]'
+                : 'phone-unselected-pass border-[3px] border-[#2a3040]'
             } ${isFoldingTransition ? 'animate-fold-lift' : ''} ${
               isLandscape
                 ? isPhoneSelected

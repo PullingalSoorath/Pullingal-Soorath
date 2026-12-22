@@ -13,6 +13,7 @@ import {
   Database,
 } from 'lucide-react';
 import { saveMessageToFirestore } from '../../lib/firebase';
+import { onAuthStateChangedProfile } from '../../lib/chatService';
 
 interface ContactSectionProps {
   onOpenCVModal: () => void;
@@ -75,7 +76,7 @@ const TERMINAL_DICTIONARY: TerminalEntry[] = [
     keys: ['how are you', 'how r u', 'how are u', 'hru', 'how you doing'],
     response: () => (
       <span className="text-[#00F5FF]">
-        All systems running smoothly at 60fps! I&apos;m OPTIMUZ, here to help you explore Soorath&apos;s work. How can I
+        All systems running smoothly at 60fps! I&apos;m OPTIMUZ, here to help you explore Pullingal Soorath&apos;s work. How can I
         help you?
       </span>
     ),
@@ -134,13 +135,13 @@ const TERMINAL_DICTIONARY: TerminalEntry[] = [
     keys: ['good night', 'gn'],
     response: () => (
       <span className="text-[#00F5FF]">
-        Good night! Catch you next session &mdash; type &apos;contact&apos; anytime if you&apos;d like to reach Soorath.
+        Good night! Catch you next session &mdash; type &apos;contact&apos; anytime if you&apos;d like to reach Pullingal Soorath.
       </span>
     ),
   },
   {
     keys: ['fullname', 'full name', 'name'],
-    response: () => <span className="text-slate-200">Pullingal Soorath (goes by Soorath)</span>,
+    response: () => <span className="text-slate-200">Pullingal Soorath</span>,
   },
   {
     keys: ['whoami'],
@@ -445,7 +446,7 @@ const MODERATION_REPLIES = [
   "Easy there. I'm OPTIMUZ — built for innovation, not insults. Try 'projects' or 'skills' instead.",
   "Language filter triggered. Let's keep this space respectful and productive. Type 'help' to see what I can do.",
   "Access denied for negativity. Ask me something worth answering — like 'optimuz', 'thanusree', or 'hire'.",
-  "I don't process disrespect. Resetting focus... How can I actually help you explore Soorath's work?",
+  "I don't process disrespect. Resetting focus... How can I actually help you explore Pullingal Soorath's work?",
   "Not cool. If you're here to build, learn, or hire, I'm all ears. Otherwise, 'clear' is right at the top.",
 ];
 
@@ -539,6 +540,19 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onOpenCVModal })
   const [isTerminalSelected, setIsTerminalSelected] = useState(false);
   const [warningCount, setWarningCount] = useState(0);
   const [isMutedCooldown, setIsMutedCooldown] = useState(false);
+  const [signedInUserName, setSignedInUserName] = useState<string | null>(null);
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChangedProfile((profile) => {
+      if (profile) {
+        const name = profile.displayName?.trim() || profile.email?.split('@')[0] || null;
+        setSignedInUserName(name);
+      } else {
+        setSignedInUserName(null);
+      }
+    });
+    return () => unsubscribe();
+  }, []);
 
   useEffect(() => {
     return () => {
@@ -826,7 +840,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onOpenCVModal })
                 {terminalHistory.map((item, idx) => (
                   <div key={idx} className="space-y-1.5">
                     <div className="flex items-center gap-2 text-[#00F5FF]">
-                      <span className="text-slate-400">guest@optimuz:~$</span>
+                      <span className="text-slate-400">{signedInUserName || 'guest'}@optimuz:~$</span>
                       <span className="font-bold">{item.cmd}</span>
                     </div>
                     <div className="pl-4">{item.res}</div>

@@ -31,7 +31,7 @@ const LOCAL_STORAGE_KEY = 'ps_rally3d_highscores_v2';
 const DEFAULT_LEGEND_SCORES: RallyHighScore[] = [
   {
     id: 'legend-1',
-    name: 'S. Pullingal',
+    name: 'Pullingal Soorath',
     score: 18500,
     stage: 'Desert Canyon',
     timeFormatted: '01:14:8',
